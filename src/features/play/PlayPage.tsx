@@ -23,12 +23,17 @@ import { LEVEL_CONFIGS } from '../../engine/difficultyPolicy';
 import { getMessages } from '../../i18n';
 import { useGameStore, type PlayMode } from '../../stores/gameStore';
 import { useSettingsStore } from '../../stores/settingsStore';
+import { useTeacherStore } from '../../stores/teacherStore';
 import { CapturedPieces } from '../../components/board/CapturedPieces';
 import { ChessClock } from '../../components/board/ChessClock';
 import { ChessgroundBoard } from '../../components/board/ChessgroundBoard';
 import { EvalBar } from '../../components/board/EvalBar';
 import { MoveList } from '../../components/board/MoveList';
+import { BlunderGuardModal } from '../../components/teacher/BlunderGuardModal';
+import { TeacherPanel } from '../../components/teacher/TeacherPanel';
 import { NotationSpan } from '../../components/common/NotationSpan';
+import type { DrawShape } from '@lichess-org/chessground/draw';
+import type * as cg from '@lichess-org/chessground/types';
 
 const TIME_PRESETS = [
   { label: '3+2', minutes: 3, inc: 2, unlimited: false },
@@ -44,6 +49,7 @@ export function PlayPage() {
   const p = msg.play;
 
   const game = useGameStore();
+  const teacher = useTeacherStore();
 
   const [selectedMode, setSelectedMode] = useState<PlayMode>('normal');
   const [selectedLevel, setSelectedLevel] = useState<DifficultyLevel>(1);
@@ -101,6 +107,7 @@ export function PlayPage() {
     setSelectedMode(mode);
     if (mode === 'carlsen') setSelectedLevel(9);
     if (mode === 'max') setSelectedLevel(10);
+    if (mode === 'teacher') setShowEvalBar(settings.teacherToggles.evalBar);
   };
 
   const handleStart = async () => {
@@ -238,11 +245,20 @@ export function PlayPage() {
             <p className="mt-1 text-xs text-slate-400">{p.modeMaxDesc}</p>
           </button>
 
-          <div className="rounded-xl border border-dashed border-slate-800 bg-slate-900/30 p-4 opacity-70">
-            <GraduationCap className="h-5 w-5 text-slate-500" />
-            <div className="mt-2 font-bold text-slate-300">{p.modeTeacher}</div>
-            <p className="mt-1 text-xs text-slate-500">{p.modeTeacherDesc}</p>
-          </div>
+          <button
+            type="button"
+            data-testid="mode-teacher"
+            onClick={() => handleSelectMode('teacher')}
+            className={`rounded-xl border p-4 text-start transition-all ${
+              selectedMode === 'teacher'
+                ? 'border-purple-500 bg-purple-500/10 shadow-lg shadow-purple-500/10'
+                : 'border-slate-800 bg-slate-900/70 hover:border-slate-700'
+            }`}
+          >
+            <GraduationCap className="h-5 w-5 text-purple-400" />
+            <div className="mt-2 font-bold text-slate-100">{p.modeTeacher}</div>
+            <p className="mt-1 text-xs text-slate-400">{p.modeTeacherDesc}</p>
+          </button>
         </div>
 
         {selectedMode === 'carlsen' && (
@@ -265,9 +281,11 @@ export function PlayPage() {
                   data-testid={`level-btn-${cfg.level}`}
                   onClick={() => {
                     setSelectedLevel(cfg.level);
-                    if (cfg.level === 9) setSelectedMode('carlsen');
-                    else if (cfg.level === 10) setSelectedMode('max');
-                    else setSelectedMode('normal');
+                    if (selectedMode !== 'teacher') {
+                      if (cfg.level === 9) setSelectedMode('carlsen');
+                      else if (cfg.level === 10) setSelectedMode('max');
+                      else setSelectedMode('normal');
+                    }
                   }}
                   className={`rounded-xl border p-3 text-start transition-all ${
                     active
@@ -470,8 +488,43 @@ export function PlayPage() {
     !game.isGameOver &&
     !game.engineThinking &&
     viewedPosition.isLive &&
+    !teacher.previewLine &&
     game.turn === game.playerColor &&
     !game.pendingMove;
+
+  const boardFen = teacher.previewLine ? teacher.previewLine.previewFen : viewedPosition.fen;
+  const boardLastMove = teacher.previewLine
+    ? (teacher.previewLine.previewLastMove as [cg.Key, cg.Key] | undefined)
+    : viewedPosition.lastMove;
+
+  const boardShapes: DrawShape[] = [];
+  if (game.mode === 'teacher' && viewedPosition.isLive && !teacher.previewLine) {
+    if (settings.teacherToggles.candidateMoves && teacher.candidates.length > 0) {
+      const brushes = ['green', 'blue', 'yellow', 'paleBlue', 'paleGreen'];
+      teacher.candidates.slice(0, 3).forEach((cand, idx) => {
+        const uci = cand.facts.moveUci;
+        boardShapes.push({
+          orig: uci.slice(0, 2) as cg.Key,
+          dest: uci.slice(2, 4) as cg.Key,
+          brush: brushes[idx] ?? 'blue',
+        });
+      });
+    }
+    if (settings.teacherToggles.hints && teacher.activeHint) {
+      if (teacher.activeHint.arrowFrom && teacher.activeHint.arrowTo) {
+        boardShapes.push({
+          orig: teacher.activeHint.arrowFrom as cg.Key,
+          dest: teacher.activeHint.arrowTo as cg.Key,
+          brush: 'green',
+        });
+      } else if (teacher.activeHint.highlightSquare) {
+        boardShapes.push({
+          orig: teacher.activeHint.highlightSquare as cg.Key,
+          brush: 'yellow',
+        });
+      }
+    }
+  }
 
   return (
     <div className="mx-auto max-w-6xl space-y-4 pb-8">
@@ -494,22 +547,42 @@ export function PlayPage() {
           </div>
 
           <div className="flex w-full max-w-[min(92vw,600px)] items-stretch justify-center gap-2">
-            {game.evalBarVisible && (
+            {(game.evalBarVisible ||
+              (game.mode === 'teacher' && settings.teacherToggles.evalBar)) && (
               <EvalBar
-                whiteScore={game.latestWhiteScore}
+                whiteScore={
+                  teacher.candidates[0]
+                    ? teacher.candidates[0].facts.moverScore.perspective === 'white'
+                      ? teacher.candidates[0].facts.moverScore
+                      : game.turn === 'w'
+                        ? { ...teacher.candidates[0].facts.moverScore, perspective: 'white' }
+                        : teacher.candidates[0].facts.moverScore.type === 'cp'
+                          ? {
+                              type: 'cp',
+                              cp: -teacher.candidates[0].facts.moverScore.cp,
+                              perspective: 'white',
+                            }
+                          : {
+                              type: 'mate',
+                              moves: -teacher.candidates[0].facts.moverScore.moves,
+                              perspective: 'white',
+                            }
+                    : game.latestWhiteScore
+                }
                 flipped={game.orientation === 'black'}
               />
             )}
             <ChessgroundBoard
-              fen={viewedPosition.fen}
+              fen={boardFen}
               orientation={game.orientation}
               turnColor={game.turn}
               playerColor={game.playerColor}
               legalDests={canPlayOnBoard ? game.legalDests : new Map()}
-              lastMove={viewedPosition.lastMove}
-              checkSquare={viewedPosition.isLive ? game.checkedKingSquare : null}
+              lastMove={boardLastMove}
+              checkSquare={viewedPosition.isLive && !teacher.previewLine ? game.checkedKingSquare : null}
               interactive={canPlayOnBoard}
               animationMs={settings.animationMs}
+              shapes={boardShapes}
               onMove={(from, to) => void game.attemptUserMove(from, to)}
             />
           </div>
@@ -732,8 +805,24 @@ export function PlayPage() {
               </button>
             </div>
           </div>
+
+          {game.mode === 'teacher' && (
+            <TeacherPanel
+              canTakeback={game.takebackAllowed && !game.isGameOver && game.movesSan.length > 0}
+              onTakebackTryAgain={() => void game.takeback()}
+            />
+          )}
         </div>
       </div>
+
+      {teacher.blunderWarning?.triggered && (
+        <BlunderGuardModal
+          warning={teacher.blunderWarning}
+          lang={settings.language}
+          onRevise={() => teacher.clearBlunderWarning()}
+          onPlayAnyway={() => void game.playAnywayAfterBlunderWarning()}
+        />
+      )}
     </div>
   );
 }

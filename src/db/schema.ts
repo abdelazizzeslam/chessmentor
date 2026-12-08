@@ -35,6 +35,9 @@ export interface UserSettings {
   evalBarEnabled: boolean; // Normal Play default: false
   takebackEnabled: boolean;
   animationMs: number;
+  teacherCandidateCount: number; // 3..5
+  teacherPreviewPlies: number; // 3..6
+  blunderGuardThreshold: number; // Expected score % loss
   teacherToggles: TeacherToggles;
 }
 

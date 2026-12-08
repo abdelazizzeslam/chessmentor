@@ -32,6 +32,7 @@ Because `stockfish@19.0.1` is `GPL-3.0` (only) while `@lichess-org/chessground@1
 | `workbox-core`, `workbox-precaching`, `workbox-routing`, `workbox-strategies`, `workbox-window` | `7.4.1` | `MIT` | Google LLC (`Workbox`). |
 | `@fontsource/ibm-plex-sans-arabic` | `5.3.1` | `OFL-1.1` | IBM Corp. / Fontsource. |
 | `@fontsource/jetbrains-mono` | `5.3.1` | `OFL-1.1` | JetBrains s.r.o. / Fontsource. |
+| `lichess-org/chess-openings` (`openings-eco.json`) | `master` (3,865 ECO entries) | `CC0-1.0` | Lichess Open Database (`github.com/lichess-org/chess-openings`), Public Domain Dedication. |
 
 ---
 

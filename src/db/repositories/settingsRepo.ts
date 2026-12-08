@@ -16,6 +16,9 @@ export const DEFAULT_SETTINGS: UserSettings = {
   evalBarEnabled: false,
   takebackEnabled: true,
   animationMs: 200,
+  teacherCandidateCount: 3,
+  teacherPreviewPlies: 4,
+  blunderGuardThreshold: 13,
   teacherToggles: {
     candidateMoves: true,
     evaluation: true,
@@ -44,6 +47,9 @@ const userSettingsSchema = z.object({
   evalBarEnabled: z.boolean().default(false),
   takebackEnabled: z.boolean().default(true),
   animationMs: z.number().int().min(0).max(600).default(200),
+  teacherCandidateCount: z.number().int().min(3).max(5).default(3),
+  teacherPreviewPlies: z.number().int().min(3).max(6).default(4),
+  blunderGuardThreshold: z.number().min(5).max(35).default(13),
   teacherToggles: z
     .object({
       candidateMoves: z.boolean().default(true),
@@ -61,7 +67,7 @@ const userSettingsSchema = z.object({
 
 export interface ActiveMatchSnapshot {
   uuid: string;
-  mode: 'normal' | 'carlsen' | 'max';
+  mode: 'normal' | 'teacher' | 'carlsen' | 'max';
   difficultyLevel: number;
   playerColor: 'w' | 'b';
   initialFen: string;

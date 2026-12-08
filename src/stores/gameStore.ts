@@ -31,10 +31,11 @@ import { LEVEL_CONFIGS } from '../engine/difficultyPolicy';
 import { engineManager } from '../engine/engineManager';
 import { playChessSound, triggerHaptic } from '../utils/soundEffects';
 import { useSettingsStore } from './settingsStore';
+import { useTeacherStore } from './teacherStore';
 import type * as cg from '@lichess-org/chessground/types';
 import type { Square } from 'chess.js';
 
-export type PlayMode = 'normal' | 'carlsen' | 'max';
+export type PlayMode = 'normal' | 'teacher' | 'carlsen' | 'max';
 
 export interface StartMatchConfig {
   mode: PlayMode;
@@ -103,6 +104,7 @@ interface ActiveMatchState {
   selectPromotionPiece: (piece: 'q' | 'r' | 'b' | 'n') => Promise<void>;
   confirmPendingMove: () => Promise<void>;
   cancelPendingMove: () => void;
+  playAnywayAfterBlunderWarning: () => Promise<void>;
   takeback: () => Promise<void>;
   resign: () => Promise<void>;
   offerDraw: () => Promise<void>;
@@ -324,6 +326,11 @@ export const useGameStore = create<ActiveMatchState>((set, get) => ({
 
     if (playerColor === 'b') {
       void triggerEngineTurn(get, set);
+    } else if (config.mode === 'teacher') {
+      useTeacherStore.getState().resetTeacherState();
+      void useTeacherStore.getState().analyzeTurn(chess.fen(), [], INITIAL_FEN);
+    } else {
+      useTeacherStore.getState().resetTeacherState();
     }
   },
 
@@ -390,6 +397,14 @@ export const useGameStore = create<ActiveMatchState>((set, get) => ({
     set({ pendingMove: null });
   },
 
+  playAnywayAfterBlunderWarning: async () => {
+    const tState = useTeacherStore.getState();
+    const action = tState.pendingBlunderAction;
+    tState.clearBlunderWarning();
+    if (!action) return;
+    await commitUserMove(get, set, action.from as Square, action.to as Square, action.promotion, true);
+  },
+
   takeback: async () => {
     const state = get();
     if (!state.matchActive || state.isGameOver || !state.takebackAllowed) return;
@@ -423,6 +438,11 @@ export const useGameStore = create<ActiveMatchState>((set, get) => ({
     });
 
     await persistActiveSnapshot(get());
+    if (state.mode === 'teacher' && chess.turn() === state.playerColor && !status.isOver) {
+      void useTeacherStore
+        .getState()
+        .analyzeTurn(chess.fen(), nextMovesSan, state.initialFen);
+    }
     if (chess.turn() !== state.playerColor && !status.isOver) {
       void triggerEngineTurn(get, set);
     }
@@ -573,9 +593,21 @@ async function commitUserMove(
   from: Square,
   to: Square,
   promotion?: 'q' | 'r' | 'b' | 'n',
+  bypassBlunderGuard = false,
 ): Promise<void> {
   const state = get();
+  if (state.mode === 'teacher' && !bypassBlunderGuard) {
+    const blocked = await useTeacherStore.getState().checkBlunderBeforeMove({
+      fenBefore: state.currentFen,
+      from,
+      to,
+      promotion,
+    });
+    if (blocked) return;
+  }
+
   const chess = createChessInstance(state.currentFen);
+  const fenBefore = chess.fen();
   const moved = tryPlayMove(chess, promotion ? { from, to, promotion } : { from, to });
   if (!moved) return;
 
@@ -642,6 +674,16 @@ async function commitUserMove(
   }
 
   await persistActiveSnapshot(get());
+  if (state.mode === 'teacher') {
+    await useTeacherStore.getState().evaluateUserMoveAndClassify({
+      fenBefore,
+      fenAfter: chess.fen(),
+      playedSan: moved.san,
+      playedUci: moved.lan,
+      movesSanAfter: nextSan,
+      initialFen: state.initialFen,
+    });
+  }
   await triggerEngineTurn(get, set);
 }
 
@@ -752,6 +794,19 @@ async function triggerEngineTurn(
     }
 
     await persistActiveSnapshot(get());
+
+    if (fresh.mode === 'teacher') {
+      const tStore = useTeacherStore.getState();
+      tStore.updateOpponentExplanation({
+        fenBefore: targetFen,
+        fenAfter: chess.fen(),
+        moveSan: moved.san,
+        moveFrom: moved.from,
+        moveTo: moved.to,
+        isFastTimeControl: !fresh.isUnlimited && fresh.baseMs <= 180_000,
+      });
+      void tStore.analyzeTurn(chess.fen(), nextSan, fresh.initialFen);
+    }
   } catch {
     set({ engineThinking: false });
   }

@@ -38,8 +38,8 @@ export const en = {
       'Note: This mode is an elite-strength engine benchmark (~2850 UCI_Elo approx.), not a literal Magnus Carlsen style clone or official human rating guarantee.',
     modeMax: 'Stockfish Max (L10)',
     modeMaxDesc: 'Unrestricted NNUE strength within your configured search time budget',
-    modeTeacher: 'Teacher Mode (M2)',
-    modeTeacherDesc: 'Coming in Milestone 2: live MultiPV candidates, explanations & Blunder Guard',
+    modeTeacher: 'Teacher Mode (Grandmaster Coach)',
+    modeTeacherDesc: 'Play any level with live MultiPV candidates, explanations, hints & Blunder Guard',
     difficultyTitle: 'Difficulty Level (All L1–L10 Unlocked)',
     approxDisclaimer:
       'Displayed ratings are approximate UI targets. UCI_Elo is calibrated under engine test conditions and is not a guaranteed human FIDE rating.',
