@@ -1,0 +1,60 @@
+import { useEffect, useState } from 'react';
+import { Layout, type AppTab } from './Layout';
+import { AnalysisPage } from '../features/analysis/AnalysisPage';
+import { PlayPage } from '../features/play/PlayPage';
+import { ReviewPage } from '../features/review/ReviewPage';
+import { SettingsPage } from '../features/settings/SettingsPage';
+import { TrainingPage } from '../features/training/TrainingPage';
+import { useEngineStore } from '../stores/engineStore';
+import { useSettingsStore } from '../stores/settingsStore';
+
+export function App() {
+  const [activeTab, setActiveTab] = useState<AppTab>('play');
+
+  const hydrate = useSettingsStore((s) => s.hydrate);
+  const hydrated = useSettingsStore((s) => s.hydrated);
+  const settings = useSettingsStore((s) => s.settings);
+
+  const initializeEngine = useEngineStore((s) => s.initializeEngine);
+  const refreshOfflineStatus = useEngineStore((s) => s.refreshOfflineStatus);
+  const setNavigatorOnline = useEngineStore((s) => s.setNavigatorOnline);
+
+  useEffect(() => {
+    void hydrate().then(() => {
+      const s = useSettingsStore.getState().settings;
+      void refreshOfflineStatus(s.engineBuildPreference, false);
+      void initializeEngine({
+        preference: s.engineBuildPreference,
+        threads: s.threads,
+        hashMb: s.hashMb,
+      });
+    });
+  }, [hydrate, initializeEngine, refreshOfflineStatus]);
+
+  useEffect(() => {
+    const onOnline = () => setNavigatorOnline(true);
+    const onOffline = () => setNavigatorOnline(false);
+    window.addEventListener('online', onOnline);
+    window.addEventListener('offline', onOffline);
+    return () => {
+      window.removeEventListener('online', onOnline);
+      window.removeEventListener('offline', onOffline);
+    };
+  }, [setNavigatorOnline]);
+
+  // Re-verify offline assets whenever preference changes
+  useEffect(() => {
+    if (!hydrated) return;
+    void refreshOfflineStatus(settings.engineBuildPreference, false);
+  }, [hydrated, settings.engineBuildPreference, refreshOfflineStatus]);
+
+  return (
+    <Layout activeTab={activeTab} onChangeTab={setActiveTab}>
+      {activeTab === 'play' && <PlayPage />}
+      {activeTab === 'review' && <ReviewPage />}
+      {activeTab === 'training' && <TrainingPage />}
+      {activeTab === 'analysis' && <AnalysisPage />}
+      {activeTab === 'settings' && <SettingsPage />}
+    </Layout>
+  );
+}

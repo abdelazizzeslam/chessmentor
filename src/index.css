@@ -1,0 +1,62 @@
+@import '@fontsource/ibm-plex-sans-arabic/400.css';
+@import '@fontsource/ibm-plex-sans-arabic/500.css';
+@import '@fontsource/ibm-plex-sans-arabic/600.css';
+@import '@fontsource/ibm-plex-sans-arabic/700.css';
+@import '@fontsource/jetbrains-mono/400.css';
+@import '@fontsource/jetbrains-mono/500.css';
+@import '@fontsource/jetbrains-mono/600.css';
+@import '@lichess-org/chessground/assets/chessground.base.css';
+@import '@lichess-org/chessground/assets/chessground.brown.css';
+@import '@lichess-org/chessground/assets/chessground.cburnett.css';
+@import 'tailwindcss';
+
+:root {
+  color-scheme: dark;
+  --cm-bg: #0b1120;
+  --cm-surface: #111827;
+  --cm-surface-elevated: #1e293b;
+  --cm-border: #334155;
+  --cm-text: #f1f5f9;
+  --cm-muted: #94a3b8;
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+  --cm-bg: #f8fafc;
+  --cm-surface: #ffffff;
+  --cm-surface-elevated: #f1f5f9;
+  --cm-border: #cbd5e1;
+  --cm-text: #0f172a;
+  --cm-muted: #475569;
+}
+
+body {
+  margin: 0;
+  font-family: 'IBM Plex Sans Arabic', system-ui, -apple-system, sans-serif;
+  background-color: var(--cm-bg);
+  color: var(--cm-text);
+  overflow-x: hidden;
+}
+
+.font-mono-ltr {
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+/* Chessboard container must always remain LTR internally so a-h / 1-8 files never mirror */
+.cm-board-wrapper {
+  direction: ltr;
+  touch-action: none;
+  user-select: none;
+}
+
+.cm-board-wrapper .cg-wrap {
+  width: 100%;
+  height: 100%;
+}
+
+.cm-board-wrapper coords {
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 600;
+}

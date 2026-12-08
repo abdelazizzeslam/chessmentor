@@ -1,0 +1,26 @@
+# Dependencies
+node_modules/
+
+# Build outputs
+dist/
+dev-dist/
+
+# Generated / copied Stockfish engine assets (reproducible via npm run prepare:engine)
+public/engine/*.js
+public/engine/*.wasm
+public/engine/manifest.json
+
+# Environment files
+.env
+.env.*
+!.env.example
+
+# Testing & coverage
+coverage/
+playwright-report/
+test-results/
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+*.log
