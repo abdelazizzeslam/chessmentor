@@ -1,4 +1,6 @@
-import { Cpu, Globe, Scale, Settings, Volume2 } from 'lucide-react';
+import { useState } from 'react';
+import { Cpu, DatabaseBackup, Download, Globe, Scale, Settings, Upload, Volume2 } from 'lucide-react';
+import { exportDatabaseBackup, importDatabaseBackup } from '../../db/backupService';
 import type {
   DeviceSearchProfile,
   EngineBuildPreference,
@@ -19,6 +21,46 @@ export function SettingsPage() {
 
   const msg = getMessages(settings.language);
   const s = msg.settings;
+  const isAr = settings.language === 'ar';
+
+  const [backupMessage, setBackupMessage] = useState<string | null>(null);
+  const [backupError, setBackupError] = useState<string | null>(null);
+
+  const handleExportBackup = async () => {
+    setBackupError(null);
+    const envelope = await exportDatabaseBackup();
+    const blob = new Blob([JSON.stringify(envelope, null, 2)], {
+      type: 'application/json;charset=utf-8',
+    });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `chessmentor-backup-${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    setBackupMessage(
+      isAr
+        ? `تم تصدير النسخة الاحتياطية (${envelope.tables.games.length} مباراة).`
+        : `Backup exported (${envelope.tables.games.length} matches).`,
+    );
+  };
+
+  const handleImportBackup = async (file: File | undefined) => {
+    if (!file) return;
+    setBackupError(null);
+    setBackupMessage(null);
+    const text = await file.text();
+    const res = await importDatabaseBackup(text);
+    if (!res.ok) {
+      setBackupError(res.error);
+      return;
+    }
+    setBackupMessage(
+      isAr
+        ? `تمت الاستعادة: ${res.importedGames} مباراة جديدة، وتخطي ${res.skippedDuplicates} مكررة.`
+        : `Restored ${res.importedGames} new matches (${res.skippedDuplicates} duplicates skipped).`,
+    );
+  };
 
   const handleEngineOptionChange = async (
     patch: Partial<{
@@ -251,6 +293,57 @@ export function SettingsPage() {
 
       {/* Offline Preparation & Verification */}
       <EngineCacheManager />
+
+      {/* Local Backup & Restore */}
+      <section
+        data-testid="backup-restore-section"
+        className="rounded-xl border border-slate-800 bg-slate-900/70 p-4 space-y-3"
+      >
+        <h2 className="text-base font-semibold text-slate-100 flex items-center gap-2">
+          <DatabaseBackup className="h-4 w-4 text-emerald-400" />
+          {isAr ? 'النسخ الاحتياطي والاستعادة (JSON)' : 'Personal Data Backup & Restore (JSON)'}
+        </h2>
+        <p className="text-xs text-slate-400">
+          {isAr
+            ? 'صدّر جميع مبارياتك وملاحظاتك وإعداداتك في ملف JSON محلي، واستعدها مع كشف التكرارات والتحقق من سلامة الملف.'
+            : 'Export all games, notes, mistakes, and settings into a versioned JSON backup with duplicate detection on restore.'}
+        </p>
+
+        <div className="flex flex-wrap gap-2">
+          <button
+            type="button"
+            data-testid="export-backup-btn"
+            onClick={() => void handleExportBackup()}
+            className="inline-flex items-center gap-2 rounded-lg bg-emerald-600 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-500"
+          >
+            <Download className="h-4 w-4" />
+            {isAr ? 'تصدير نسخة احتياطية' : 'Export JSON Backup'}
+          </button>
+
+          <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-slate-700 bg-slate-800 px-4 py-2 text-xs font-semibold text-slate-200 hover:bg-slate-700">
+            <Upload className="h-4 w-4" />
+            {isAr ? 'استيراد نسخة احتياطية' : 'Restore JSON Backup'}
+            <input
+              type="file"
+              accept=".json,application/json"
+              data-testid="import-backup-input"
+              className="hidden"
+              onChange={(e) => void handleImportBackup(e.target.files?.[0])}
+            />
+          </label>
+        </div>
+
+        {backupMessage && (
+          <div data-testid="backup-status-msg" className="text-xs text-emerald-300">
+            {backupMessage}
+          </div>
+        )}
+        {backupError && (
+          <div data-testid="backup-error-msg" className="text-xs text-rose-300">
+            {backupError}
+          </div>
+        )}
+      </section>
 
       {/* Licenses */}
       <section className="rounded-xl border border-slate-800 bg-slate-900/70 p-4 space-y-2">
