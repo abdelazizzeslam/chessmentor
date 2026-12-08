@@ -19,6 +19,13 @@ export const DEFAULT_SETTINGS: UserSettings = {
   teacherCandidateCount: 3,
   teacherPreviewPlies: 4,
   blunderGuardThreshold: 13,
+  lichessEnabled: true,
+  lichessExplorerEnabled: false,
+  aiProvider: 'none',
+  aiConnectionMode: 'proxy',
+  aiProxyUrl: '',
+  aiDirectBrowserAck: false,
+  aiRememberKeyInDb: false,
   teacherToggles: {
     candidateMoves: true,
     evaluation: true,
@@ -50,6 +57,13 @@ const userSettingsSchema = z.object({
   teacherCandidateCount: z.number().int().min(3).max(5).default(3),
   teacherPreviewPlies: z.number().int().min(3).max(6).default(4),
   blunderGuardThreshold: z.number().min(5).max(35).default(13),
+  lichessEnabled: z.boolean().default(true),
+  lichessExplorerEnabled: z.boolean().default(false),
+  aiProvider: z.enum(['none', 'gemini', 'claude']).default('none'),
+  aiConnectionMode: z.enum(['proxy', 'direct']).default('proxy'),
+  aiProxyUrl: z.string().default(''),
+  aiDirectBrowserAck: z.boolean().default(false),
+  aiRememberKeyInDb: z.boolean().default(false),
   teacherToggles: z
     .object({
       candidateMoves: z.boolean().default(true),

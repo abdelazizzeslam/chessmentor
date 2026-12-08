@@ -1,6 +1,23 @@
-import { useState } from 'react';
-import { Cpu, DatabaseBackup, Download, Globe, Scale, Settings, Upload, Volume2 } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import {
+  Cloud,
+  Cpu,
+  DatabaseBackup,
+  Download,
+  Globe,
+  KeyRound,
+  Scale,
+  Settings,
+  ShieldAlert,
+  Upload,
+  Volume2,
+} from 'lucide-react';
 import { exportDatabaseBackup, importDatabaseBackup } from '../../db/backupService';
+import {
+  clearAllStoredSecrets,
+  loadSecret,
+  saveSecret,
+} from '../../services/ai/keyVault';
 import type {
   DeviceSearchProfile,
   EngineBuildPreference,
@@ -25,6 +42,24 @@ export function SettingsPage() {
 
   const [backupMessage, setBackupMessage] = useState<string | null>(null);
   const [backupError, setBackupError] = useState<string | null>(null);
+  const [aiKeyInput, setAiKeyInput] = useState('');
+  const [lichessTokenInput, setLichessTokenInput] = useState('');
+  const [secretsMsg, setSecretsMsg] = useState<string | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    void Promise.all([
+      loadSecret('aiKey', settings.aiRememberKeyInDb),
+      loadSecret('lichessToken', settings.aiRememberKeyInDb),
+    ]).then(([k, t]) => {
+      if (cancelled) return;
+      setAiKeyInput(k);
+      setLichessTokenInput(t);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [settings.aiRememberKeyInDb]);
 
   const handleExportBackup = async () => {
     setBackupError(null);
@@ -293,6 +328,203 @@ export function SettingsPage() {
 
       {/* Offline Preparation & Verification */}
       <EngineCacheManager />
+
+      {/* Optional Online Services & AI Coach (Never Mandatory) */}
+      <section
+        data-testid="online-ai-settings-section"
+        className="rounded-xl border border-slate-800 bg-slate-900/70 p-4 space-y-4"
+      >
+        <h2 className="text-base font-semibold text-slate-100 flex items-center gap-2">
+          <Cloud className="h-4 w-4 text-sky-400" />
+          {isAr
+            ? 'الخدمات السحابية الاختيارية والذكاء الاصطناعي (اختياري تماماً)'
+            : 'Optional Online Services & AI Coach (100% Optional)'}
+        </h2>
+
+        <p className="text-xs text-slate-400">
+          {isAr
+            ? 'لا يُرسل أي شيء عبر الإنترنت إلا عند تفعيل هذه الميزات: يُرسل FEN فقط لخدمات Lichess، وتُرسل حقائق الشطرنج المهيكلة فقط لمزود الذكاء الاصطناعي.'
+            : 'Nothing is transmitted unless enabled: Lichess queries send only the position FEN; AI coaching sends only structured FEN + candidate engine facts.'}
+        </p>
+
+        <div className="space-y-2">
+          <label className="flex items-center gap-2 text-sm text-slate-200 cursor-pointer">
+            <input
+              type="checkbox"
+              checked={settings.lichessEnabled}
+              onChange={(e) => void updateSettings({ lichessEnabled: e.target.checked })}
+              className="h-4 w-4 accent-emerald-500"
+            />
+            {isAr
+              ? 'تفعيل Lichess Cloud Eval و Tablebase (عام بدون مفتاح)'
+              : 'Enable Lichess Cloud Eval & 7-piece Tablebase (public, no token)'}
+          </label>
+          <label className="flex items-center gap-2 text-sm text-slate-200 cursor-pointer">
+            <input
+              type="checkbox"
+              checked={settings.lichessExplorerEnabled}
+              onChange={(e) => void updateSettings({ lichessExplorerEnabled: e.target.checked })}
+              className="h-4 w-4 accent-emerald-500"
+            />
+            {isAr
+              ? 'تفعيل Lichess Opening Explorer (يتطلب رمز Lichess شخصي لقاعدة Lichess)'
+              : 'Enable Lichess Opening Explorer (personal token required for /lichess DB)'}
+          </label>
+        </div>
+
+        {settings.lichessExplorerEnabled && (
+          <label className="block text-xs text-slate-400">
+            {isAr ? 'رمز Lichess الشخصي (اختياري — لمستكشف الافتتاحيات فقط)' : 'Optional Lichess Personal Token (Explorer only)'}
+            <input
+              type="password"
+              dir="ltr"
+              value={lichessTokenInput}
+              onChange={(e) => {
+                setLichessTokenInput(e.target.value);
+                void saveSecret('lichessToken', e.target.value, settings.aiRememberKeyInDb);
+              }}
+              placeholder="lip_..."
+              className="mt-1.5 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 font-mono-ltr text-xs text-slate-100"
+            />
+          </label>
+        )}
+
+        <div className="border-t border-slate-800 pt-3 grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <label className="block text-xs text-slate-400">
+            {isAr ? 'مزود شرح الذكاء الاصطناعي الاختياري' : 'Optional AI Explainer Provider'}
+            <select
+              data-testid="ai-provider-select"
+              value={settings.aiProvider}
+              onChange={(e) =>
+                void updateSettings({ aiProvider: e.target.value as 'none' | 'gemini' | 'claude' })
+              }
+              className="mt-1.5 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100"
+            >
+              <option value="none">{isAr ? 'معطّل (المفسّر المحلي فقط)' : 'Disabled (Offline Explainer Only)'}</option>
+              <option value="gemini">Google Gemini</option>
+              <option value="claude">Anthropic Claude</option>
+            </select>
+          </label>
+
+          {settings.aiProvider !== 'none' && (
+            <label className="block text-xs text-slate-400">
+              {isAr ? 'طريقة الاتصال' : 'Connection Architecture'}
+              <select
+                data-testid="ai-mode-select"
+                value={settings.aiConnectionMode}
+                onChange={(e) =>
+                  void updateSettings({ aiConnectionMode: e.target.value as 'proxy' | 'direct' })
+                }
+                className="mt-1.5 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100"
+              >
+                <option value="proxy">
+                  {isAr ? 'خادم وسيط شخصي (Proxy — موصى به أمنياً)' : 'Personal Proxy URL (Recommended)'}
+                </option>
+                <option value="direct">
+                  {isAr ? 'اتصال مباشر من المتصفح (استخدام شخصي فقط)' : 'Direct Browser Call (Personal Use Only)'}
+                </option>
+              </select>
+            </label>
+          )}
+        </div>
+
+        {settings.aiProvider !== 'none' && settings.aiConnectionMode === 'proxy' && (
+          <label className="block text-xs text-slate-400">
+            {isAr
+              ? 'رابط الخادم الوسيط الشخصي (تبقى مفاتيح API آمنة على الخادم — راجع docs/proxy-example/worker.js)'
+              : 'Personal Proxy Endpoint URL (keeps API secrets server-side — see docs/proxy-example/worker.js)'}
+            <input
+              type="url"
+              dir="ltr"
+              value={settings.aiProxyUrl}
+              onChange={(e) => void updateSettings({ aiProxyUrl: e.target.value })}
+              placeholder="https://your-chessmentor-proxy.workers.dev"
+              className="mt-1.5 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 font-mono-ltr text-xs text-slate-100"
+            />
+          </label>
+        )}
+
+        {settings.aiProvider !== 'none' && settings.aiConnectionMode === 'direct' && (
+          <div className="rounded-xl border border-amber-500/40 bg-amber-500/10 p-3 space-y-3 text-xs">
+            <div className="flex items-start gap-2 text-amber-200">
+              <ShieldAlert className="h-4 w-4 shrink-0 mt-0.5 text-amber-400" />
+              <span>
+                {isAr
+                  ? 'تحذير أمني: تخزين المتصفح (IndexedDB) ليس خزنة أسرار آمنة؛ أي شخص لديه وصول لأدوات المطور أو الجهاز يمكنه قراءة المفتاح. يُوصى بالخادم الوسيط أعلاه.'
+                  : 'Security Warning: Browser storage (IndexedDB) is NOT a secure secret vault; DevTools, extensions, or local device access can inspect keys. A server-side proxy is recommended.'}
+              </span>
+            </div>
+
+            <label className="flex items-center gap-2 text-slate-200 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={settings.aiDirectBrowserAck}
+                onChange={(e) => void updateSettings({ aiDirectBrowserAck: e.target.checked })}
+                className="h-4 w-4 accent-amber-500"
+              />
+              {isAr
+                ? 'أقرّ بمخاطر تعرض المفتاح وأستخدم هذا الوضع الشخصي على مسؤوليتي'
+                : 'I acknowledge key-exposure risks for personal direct-browser use'}
+            </label>
+
+            {settings.aiDirectBrowserAck && (
+              <>
+                <label className="block text-slate-300">
+                  {isAr ? 'مفتاح API الشخصي' : 'Personal API Key'}
+                  <input
+                    type="password"
+                    dir="ltr"
+                    value={aiKeyInput}
+                    onChange={(e) => {
+                      setAiKeyInput(e.target.value);
+                      void saveSecret('aiKey', e.target.value, settings.aiRememberKeyInDb);
+                    }}
+                    placeholder={settings.aiProvider === 'gemini' ? 'AIza...' : 'sk-ant-...'}
+                    className="mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 font-mono-ltr text-xs text-slate-100"
+                  />
+                </label>
+
+                <label className="flex items-center gap-2 text-slate-300 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={settings.aiRememberKeyInDb}
+                    onChange={(e) => {
+                      const remember = e.target.checked;
+                      void updateSettings({ aiRememberKeyInDb: remember }).then(() =>
+                        saveSecret('aiKey', aiKeyInput, remember),
+                      );
+                    }}
+                    className="h-4 w-4 accent-amber-500"
+                  />
+                  {isAr
+                    ? 'حفظ المفتاح في IndexedDB (الافتراضي: ذاكرة الجلسة فقط دون حفظ)'
+                    : 'Persist key in IndexedDB (default: session memory only)'}
+                </label>
+              </>
+            )}
+          </div>
+        )}
+
+        {(aiKeyInput || lichessTokenInput) && (
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={() =>
+                void clearAllStoredSecrets().then(() => {
+                  setAiKeyInput('');
+                  setLichessTokenInput('');
+                  setSecretsMsg(isAr ? 'تم مسح جميع المفاتيح من الذاكرة والتخزين.' : 'Cleared all keys.');
+                })
+              }
+              className="inline-flex items-center gap-1.5 rounded-lg border border-rose-500/30 bg-rose-500/10 px-3 py-1.5 text-xs text-rose-300 hover:bg-rose-500/20"
+            >
+              <KeyRound className="h-3.5 w-3.5" />
+              {isAr ? 'مسح المفاتيح المخزنة' : 'Clear Stored Keys'}
+            </button>
+            {secretsMsg && <span className="text-xs text-emerald-300">{secretsMsg}</span>}
+          </div>
+        )}
+      </section>
 
       {/* Local Backup & Restore */}
       <section

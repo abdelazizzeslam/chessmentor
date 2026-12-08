@@ -1,0 +1,150 @@
+{
+  "packId": "starter-v1",
+  "license": "CC0-1.0",
+  "puzzles": [
+    {
+      "id": "st-fork-01",
+      "packId": "starter-v1",
+      "fen": "r3k3/8/1N6/8/8/8/8/4K3 w q - 0 1",
+      "movesUci": ["b6c8", "e8d8", "c8a7"],
+      "rating": 950,
+      "themes": ["fork"]
+    },
+    {
+      "id": "st-fork-02",
+      "packId": "starter-v1",
+      "fen": "r3k2r/ppp2ppp/8/3N4/8/8/PPP2PPP/4R1K1 w kq - 0 1",
+      "movesUci": ["d5c7", "e8d7", "c7a8"],
+      "rating": 1000,
+      "themes": ["fork", "doubleAttack"]
+    },
+    {
+      "id": "st-pin-01",
+      "packId": "starter-v1",
+      "fen": "4k3/4r3/8/8/8/8/4R3/4K3 w - - 0 1",
+      "movesUci": ["e2e7", "e8e7"],
+      "rating": 850,
+      "themes": ["pin"]
+    },
+    {
+      "id": "st-pin-02",
+      "packId": "starter-v1",
+      "fen": "3qk3/8/8/8/1b6/2N5/8/3QK3 b - - 0 1",
+      "movesUci": ["b4c3", "e1f1", "d8d1"],
+      "rating": 1150,
+      "themes": ["pin", "doubleAttack"]
+    },
+    {
+      "id": "st-skewer-01",
+      "packId": "starter-v1",
+      "fen": "4k3/8/8/8/8/8/3q4/R3K3 w - - 0 1",
+      "movesUci": ["a1a8", "e8f7", "a8d8"],
+      "rating": 1050,
+      "themes": ["skewer"]
+    },
+    {
+      "id": "st-skewer-02",
+      "packId": "starter-v1",
+      "fen": "6k1/8/5q2/8/8/2B5/8/6K1 w - - 0 1",
+      "movesUci": ["c3f6"],
+      "rating": 850,
+      "themes": ["skewer", "pin"]
+    },
+    {
+      "id": "st-discovered-01",
+      "packId": "starter-v1",
+      "fen": "3rk3/8/8/3N4/8/8/8/3RK3 w - - 0 1",
+      "movesUci": ["d5f6", "e8f7", "d1d8"],
+      "rating": 1200,
+      "themes": ["discoveredAttack", "fork"]
+    },
+    {
+      "id": "st-double-01",
+      "packId": "starter-v1",
+      "fen": "r3k3/8/8/8/4Q3/8/8/4K3 w q - 0 1",
+      "movesUci": ["e4a8", "e8f7", "a8a7"],
+      "rating": 900,
+      "themes": ["doubleAttack", "skewer"]
+    },
+    {
+      "id": "st-deflection-01",
+      "packId": "starter-v1",
+      "fen": "3r2k1/5ppp/8/8/8/1Q6/5PPP/3R2K1 w - - 0 1",
+      "movesUci": ["d1d8", "g8h7", "b3f7"],
+      "rating": 1300,
+      "themes": ["deflection", "backRankMate"]
+    },
+    {
+      "id": "st-attraction-01",
+      "packId": "starter-v1",
+      "fen": "6k1/5ppp/8/8/8/8/5PPP/4R1K1 w - - 0 1",
+      "movesUci": ["e1e8"],
+      "rating": 800,
+      "themes": ["backRankMate"]
+    },
+    {
+      "id": "st-backrank-02",
+      "packId": "starter-v1",
+      "fen": "2r3k1/5ppp/8/8/8/5Q2/5PPP/4R1K1 w - - 0 1",
+      "movesUci": ["e1e8", "c8e8", "f3f7"],
+      "rating": 1250,
+      "themes": ["backRankMate", "deflection", "attraction"]
+    },
+    {
+      "id": "st-clearance-01",
+      "packId": "starter-v1",
+      "fen": "5rk1/5ppp/8/8/8/8/5Q1P/6RK w - - 0 1",
+      "movesUci": ["f2f7", "f8f7", "g1g7"],
+      "rating": 1350,
+      "themes": ["clearance", "attraction"]
+    },
+    {
+      "id": "st-mate2-01",
+      "packId": "starter-v1",
+      "fen": "6k1/5ppp/8/8/8/6Q1/5PPP/6K1 w - - 0 1",
+      "movesUci": ["g3b8", "g8h7", "b8h8"],
+      "rating": 1000,
+      "themes": ["mateIn2", "backRankMate"]
+    },
+    {
+      "id": "st-mate2-02",
+      "packId": "starter-v1",
+      "fen": "5k2/5P2/5K2/8/8/8/8/7R w - - 0 1",
+      "movesUci": ["h1h8"],
+      "rating": 850,
+      "themes": ["mateIn2"]
+    },
+    {
+      "id": "st-mate3-01",
+      "packId": "starter-v1",
+      "fen": "7k/5K2/6Q1/8/8/8/8/8 w - - 0 1",
+      "movesUci": ["g6g7"],
+      "rating": 800,
+      "themes": ["mateIn2"]
+    },
+    {
+      "id": "st-mate3-02",
+      "packId": "starter-v1",
+      "fen": "6k1/5p2/6p1/8/8/4R3/6PP/6K1 w - - 0 1",
+      "movesUci": ["e3e8", "g8g7", "e8e7", "g7f8", "e7f7"],
+      "rating": 1400,
+      "themes": ["mateIn3"]
+    },
+    {
+      "id": "st-defensive-01",
+      "packId": "starter-v1",
+      "fen": "6k1/5ppp/8/8/8/8/1r3PPP/4R1K1 w - - 0 1",
+      "movesUci": ["e1e8"],
+      "rating": 900,
+      "themes": ["defensiveMove", "backRankMate"]
+    },
+    {
+      "id": "st-defensive-02",
+      "packId": "starter-v1",
+      "fen": "4r1k1/5ppp/8/8/8/7P/5PP1/3Q2K1 w - - 0 1",
+      "movesUci": ["d1e1", "e8e1"],
+      "rating": 950,
+      "themes": ["defensiveMove"]
+    }
+  ]
+}

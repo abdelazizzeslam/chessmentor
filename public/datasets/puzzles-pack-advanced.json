@@ -1,0 +1,38 @@
+{
+  "packId": "tactics-pack-2",
+  "license": "CC0-1.0",
+  "puzzles": [
+    {
+      "id": "pk2-fork-01",
+      "packId": "tactics-pack-2",
+      "fen": "4k2r/8/8/4N3/8/8/8/4K3 w k - 0 1",
+      "movesUci": ["e5f7", "e8f7"],
+      "rating": 1100,
+      "themes": ["fork"]
+    },
+    {
+      "id": "pk2-skewer-01",
+      "packId": "tactics-pack-2",
+      "fen": "7k/8/8/8/8/8/6q1/4K2R w - - 0 1",
+      "movesUci": ["h1h8", "h8g7", "h8g8"],
+      "rating": 1300,
+      "themes": ["skewer", "defensiveMove"]
+    },
+    {
+      "id": "pk2-mate2-01",
+      "packId": "tactics-pack-2",
+      "fen": "5rk1/6pp/8/8/8/6Q1/6PP/6RK w - - 0 1",
+      "movesUci": ["g3b3", "g8h8", "g1f1"],
+      "rating": 1350,
+      "themes": ["mateIn2", "pin"]
+    },
+    {
+      "id": "pk2-discovered-01",
+      "packId": "tactics-pack-2",
+      "fen": "3qk3/8/8/3B4/8/8/8/3RK3 w - - 0 1",
+      "movesUci": ["d5f7", "e8f7", "d1d8"],
+      "rating": 1450,
+      "themes": ["discoveredAttack", "attraction"]
+    }
+  ]
+}

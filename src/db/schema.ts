@@ -39,6 +39,13 @@ export interface UserSettings {
   teacherPreviewPlies: number; // 3..6
   blunderGuardThreshold: number; // Expected score % loss
   teacherToggles: TeacherToggles;
+  lichessEnabled: boolean;
+  lichessExplorerEnabled: boolean;
+  aiProvider: 'none' | 'gemini' | 'claude';
+  aiConnectionMode: 'proxy' | 'direct';
+  aiProxyUrl: string;
+  aiDirectBrowserAck: boolean;
+  aiRememberKeyInDb: boolean;
 }
 
 export interface GameRecord {

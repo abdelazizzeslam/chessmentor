@@ -22,8 +22,15 @@ import type { DifficultyLevel } from '../../db/schema';
 import { LEVEL_CONFIGS } from '../../engine/difficultyPolicy';
 import { getMessages } from '../../i18n';
 import { useGameStore, type PlayMode } from '../../stores/gameStore';
+import { useEngineStore } from '../../stores/engineStore';
 import { useSettingsStore } from '../../stores/settingsStore';
 import { useTeacherStore } from '../../stores/teacherStore';
+import {
+  buildStructuredPromptPayload,
+  requestGroundedAiExplanation,
+} from '../../services/ai/aiProvider';
+import { loadSecret } from '../../services/ai/keyVault';
+import { isEffectivelyOnline } from '../../services/connectivity';
 import { CapturedPieces } from '../../components/board/CapturedPieces';
 import { ChessClock } from '../../components/board/ChessClock';
 import { ChessgroundBoard } from '../../components/board/ChessgroundBoard';
@@ -50,6 +57,7 @@ export function PlayPage() {
 
   const game = useGameStore();
   const teacher = useTeacherStore();
+  const isOnlineNav = useEngineStore((s) => s.isOnlineNavigator);
 
   const [selectedMode, setSelectedMode] = useState<PlayMode>('normal');
   const [selectedLevel, setSelectedLevel] = useState<DifficultyLevel>(1);
@@ -810,6 +818,32 @@ export function PlayPage() {
             <TeacherPanel
               canTakeback={game.takebackAllowed && !game.isGameOver && game.movesSan.length > 0}
               onTakebackTryAgain={() => void game.takeback()}
+              onRequestAiExplanation={() => {
+                void (async () => {
+                  const candFacts = teacher.candidates.map((c) => c.facts);
+                  const payload = buildStructuredPromptPayload({
+                    fen: game.currentFen,
+                    candidates: candFacts,
+                    opening: teacher.opening,
+                    lang: settings.language,
+                  });
+                  const online = isEffectivelyOnline(settings.networkMode, isOnlineNav);
+                  const apiKey = await loadSecret('aiKey', settings.aiRememberKeyInDb);
+                  const res = await requestGroundedAiExplanation(payload, candFacts, {
+                    provider: online ? settings.aiProvider : 'none',
+                    connectionMode: settings.aiConnectionMode,
+                    proxyUrl: settings.aiProxyUrl,
+                    directBrowserAck: settings.aiDirectBrowserAck,
+                    apiKey,
+                  });
+                  const text = `${res.explanation.summary} ${res.explanation.strategicIdea}`;
+                  const mappedSource =
+                    res.source === 'gemini' || res.source === 'claude' || res.source === 'cache'
+                      ? res.source
+                      : 'offline';
+                  teacher.setAiCommentary(text, mappedSource);
+                })();
+              }}
             />
           )}
         </div>
