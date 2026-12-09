@@ -1,0 +1,50 @@
+{
+  "engineVersion": "19.0.1",
+  "generatedAt": "2026-12-09T18:18:42.690Z",
+  "builds": {
+    "full-st": {
+      "id": "full-st",
+      "label": "Stockfish 19 Full NNUE (Single-Thread)",
+      "requiresCOI": false,
+      "totalBytes": 99197184,
+      "files": [
+        {
+          "name": "stockfish-19-single.js",
+          "path": "/engine/stockfish-19-single.js",
+          "size": 28130,
+          "sha256": "8071dee87312f74805a859de933e1a1ef465579ab1a51fbd597388cdce9d444d",
+          "contentType": "application/javascript"
+        },
+        {
+          "name": "stockfish-19-single.wasm",
+          "path": "/engine/stockfish-19-single.wasm",
+          "size": 99169054,
+          "sha256": "991bede2f253ebb08ff01fcc48270f4b9c8e66b12d5bd5f8d6f52eb3e3b3a740",
+          "contentType": "application/wasm"
+        }
+      ]
+    },
+    "lite-st": {
+      "id": "lite-st",
+      "label": "Stockfish 19 Lite NNUE (Single-Thread Compact)",
+      "requiresCOI": false,
+      "totalBytes": 1874201,
+      "files": [
+        {
+          "name": "stockfish-19-lite-single.js",
+          "path": "/engine/stockfish-19-lite-single.js",
+          "size": 28230,
+          "sha256": "ccb130d7ff29408531c47d859a49f91d59d4f482d05a53eb1a3231a4f624c91a",
+          "contentType": "application/javascript"
+        },
+        {
+          "name": "stockfish-19-lite-single.wasm",
+          "path": "/engine/stockfish-19-lite-single.wasm",
+          "size": 1845971,
+          "sha256": "ee4f115bdb2d32cadf96cada104a05b5ec257d7ad6f57582190b49bc71f096de",
+          "contentType": "application/wasm"
+        }
+      ]
+    }
+  }
+}
