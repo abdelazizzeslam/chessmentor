@@ -33,6 +33,7 @@ Because `stockfish@19.0.1` is `GPL-3.0` (only) while `@lichess-org/chessground@1
 | `@fontsource/ibm-plex-sans-arabic` | `5.3.1` | `OFL-1.1` | IBM Corp. / Fontsource. |
 | `@fontsource/jetbrains-mono` | `5.3.1` | `OFL-1.1` | JetBrains s.r.o. / Fontsource. |
 | `lichess-org/chess-openings` (`openings-eco.json`) | `master` (3,865 ECO entries) | `CC0-1.0` | Lichess Open Database (`github.com/lichess-org/chess-openings`), Public Domain Dedication. |
+| ChessMentor Curated Training Datasets (`opening-guides.json`, `puzzles-starter.json`, `puzzles-pack-advanced.json`, `endgames-core.json`) | `1.0` | `CC0-1.0` | Locally authored & Stockfish-19-verified starter/advanced puzzles (22 tactics), 12 opening guides, and 12 endgame lessons, Public Domain Dedication. |
 
 ---
 

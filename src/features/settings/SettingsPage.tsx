@@ -324,6 +324,38 @@ export function SettingsPage() {
             className="mt-1.5 w-full accent-emerald-500"
           />
         </label>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+          <label className="block text-xs text-slate-400">
+            {isAr ? 'مظهر الرقعة' : 'Board Theme'}
+            <select
+              data-testid="board-theme-select"
+              value={settings.boardTheme}
+              onChange={(e) =>
+                void updateSettings({
+                  boardTheme: e.target.value as 'brown' | 'slate' | 'emerald' | 'walnut',
+                })
+              }
+              className="mt-1.5 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100"
+            >
+              <option value="brown">{isAr ? 'كلاسيكي بني' : 'Classic Brown'}</option>
+              <option value="slate">{isAr ? 'أردوازي داكن' : 'Cool Slate'}</option>
+              <option value="emerald">{isAr ? 'زمردي (أخضر البطولات)' : 'Tournament Emerald'}</option>
+              <option value="walnut">{isAr ? 'خشب الجوز الدافئ' : 'Warm Walnut'}</option>
+            </select>
+          </label>
+
+          <label className="flex items-center gap-2 text-sm text-slate-200 self-end pb-2 cursor-pointer">
+            <input
+              type="checkbox"
+              data-testid="wakelock-toggle"
+              checked={settings.wakeLockEnabled}
+              onChange={(e) => void updateSettings({ wakeLockEnabled: e.target.checked })}
+              className="h-4 w-4 accent-emerald-500"
+            />
+            {isAr ? 'منع إطفاء الشاشة أثناء المباراة (Wake Lock)' : 'Keep Screen Awake During Match (Wake Lock)'}
+          </label>
+        </div>
       </section>
 
       {/* Offline Preparation & Verification */}

@@ -60,3 +60,43 @@ body {
   font-family: 'JetBrains Mono', monospace;
   font-weight: 600;
 }
+
+/* M6 Board Themes */
+.cm-board-slate cg-board {
+  background-color: #cbd5e1;
+  background-image: conic-gradient(
+    #64748b 0deg 90deg,
+    #cbd5e1 90deg 180deg,
+    #64748b 180deg 270deg,
+    #cbd5e1 270deg 360deg
+  );
+  background-size: 25% 25%;
+}
+
+.cm-board-emerald cg-board {
+  background-color: #eeeed2;
+  background-image: conic-gradient(
+    #769656 0deg 90deg,
+    #eeeed2 90deg 180deg,
+    #769656 180deg 270deg,
+    #eeeed2 270deg 360deg
+  );
+  background-size: 25% 25%;
+}
+
+.cm-board-walnut cg-board {
+  background-color: #e6d2b5;
+  background-image: conic-gradient(
+    #8b5a2b 0deg 90deg,
+    #e6d2b5 90deg 180deg,
+    #8b5a2b 180deg 270deg,
+    #e6d2b5 270deg 360deg
+  );
+  background-size: 25% 25%;
+}
+
+/* M6 Blindfold Mode: hides pieces while preserving coordinates and legal destination hints */
+.cm-blindfold cg-board piece,
+.cm-blindfold piece.ghost {
+  opacity: 0 !important;
+}

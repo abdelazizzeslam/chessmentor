@@ -1,43 +1,50 @@
-# ChessMentor — مدرب الشطرنج الشخصي (Milestone 1)
+# ChessMentor — مدرب الشطرنج الشخصي (M1–M6 Complete)
 
-ChessMentor is a private, single-user, offline-first chess application powered by **Stockfish 19 WASM NNUE**, **`@lichess-org/chessground`**, **`chess.js`**, and **Dexie (IndexedDB)**, built with **Arabic RTL** as the default interface and **English LTR** as an instant language switch.
-
-> **Current Status:** Milestone 1 (M1 — Core Chess Engine & Offline PWA) complete and verified.
-> Milestones M2–M6 (Teacher Mode, Post-Game Review, Optional Lichess/AI, Training Hub, Advanced Modes) are planned sequentially.
+ChessMentor is a private, single-user, offline-first personal chess game, **Stockfish 19 WASM NNUE** engine opponent, Grandmaster-style coach, and personal training system powered by **`@lichess-org/chessground`**, **`chess.js`**, and **Dexie (IndexedDB)** — defaulting to **Arabic RTL (`dir="rtl"`)** with instant **English LTR (`dir="ltr"`)** and **Dark / Light** theme switching.
 
 ---
 
-## Key Features Implemented in M1
+## Implemented Features (M1–M6)
 
-- **Real Local Stockfish 19 WASM NNUE**:
-  - Runs locally inside a dedicated Web Worker (zero external CDN calls).
-  - Automatic capability detection: uses **Full NNUE Multi-Threaded** (`stockfish-19.wasm`, ~94.5 MiB) when `crossOriginIsolated` + `SharedArrayBuffer` are available, and seamlessly falls back to **Full NNUE Single-Threaded** (`stockfish-19-single.wasm`, ~94.6 MiB) when cross-origin isolation is absent.
-  - Optional **Lite NNUE** (`stockfish-19-lite-single.wasm`, ~1.8 MiB) available only via explicit user opt-in in Settings.
-  - Typed UCI handshake probing actual engine options, priority job queue, search cancellation, stale-result guard, and tab-visibility suspension.
-- **Ten Difficulty Levels (L1–L10, All Unlocked)**:
-  - **L1–L3** (~800 / ~1000 / ~1200 approx.): Fixed-node MultiPV search with calibrated humanized move selection (avoids out-of-range `UCI_Elo` and absurd self-mates).
-  - **L4–L9** (~1500 to ~2850 approx., including **L9 Carlsen Challenge**): `UCI_LimitStrength` + clamped `UCI_Elo` with device-profile search budgets.
-  - **L10 (Stockfish Max)**: Unrestricted NNUE strength (`UCI_LimitStrength = false`, `Skill Level = 20`) within user-configurable search time.
-  - *Note:* Displayed ratings are approximate UI benchmarks, not guaranteed FIDE ratings.
-- **Interactive Board & Normal Play**:
-  - Drag-and-drop and tap-to-move, legal move dots, last-move and check highlights, promotion picker, optional move confirmation, board flip, captured pieces & material balance, move history navigation, precision chess clocks (`3+2`, `5+3`, `10+0`, `15+10`, `Unlimited`, custom), resign, draw offers, takebacks, and PGN copy/download.
-  - Teacher coaching hints and evaluation bar are hidden by default in Normal Play.
-- **Local Persistence & Offline PWA Readiness**:
-  - Games, moves, settings, active unfinished match snapshots, and achievements stored locally in IndexedDB (`ChessMentorDB` via Dexie v4).
-  - `vite-plugin-pwa` (`injectManifest` + Workbox) precaches app shell, self-hosted fonts, icons, and `engine/manifest.json`, while `chessmentor-engine-v1` Cache Storage downloads and verifies Stockfish JS/WASM with streaming progress and SHA-256 checksums.
-  - Startup integrity audit re-checks Cache Storage on every boot so cache eviction is immediately surfaced rather than masked by stale flags.
+- **Real Local Stockfish 19 WASM NNUE Engine (`src/engine/`)**:
+  - Dedicated Web Worker with zero external CDN calls.
+  - Automatic capability detection: **Full NNUE Multi-Threaded** (`stockfish-19.wasm`, ~94.5 MiB) when `crossOriginIsolated` + `SharedArrayBuffer` are available; seamless **Full NNUE Single-Threaded** (`stockfish-19-single.wasm`, ~94.6 MiB) fallback; optional explicit-opt-in **Lite NNUE** (`stockfish-19-lite-single.wasm`, ~1.8 MiB).
+  - Typed UCI capability handshake, priority queue (`user_move` > `hint` > `candidate` > `postgame`), search cancellation, stale-result guard, and visibility pause.
+- **10 Calibrated Difficulty Levels & Game Modes (`PlayPage`)**:
+  - **L1–L3** (~800 / ~1000 / ~1200 approx.): Fixed-node MultiPV search with calibrated move selection (avoids out-of-range `UCI_Elo` and self-mates).
+  - **L4–L9** (~1500 to ~2850 approx., including **L9 Carlsen Challenge**): `UCI_LimitStrength` + clamped `UCI_Elo` and configurable search profiles.
+  - **L10 (Stockfish Max)**: Unrestricted NNUE strength (`UCI_LimitStrength = false`, `Skill Level = 20`) within configurable search time (`1000–10000 ms`).
+  - **Normal Play**, **Teacher Mode**, **Carlsen Challenge**, **Stockfish Max**, **Piece Odds Mode** (`knight`, `rook`, `queen`), and **Blindfold Mode** (pieces hidden while coordinates and legal targets stay visible).
+  - *Note:* Displayed ratings are approximate UI benchmarks calibrated for consistency, not official human/FIDE ratings.
+- **Live Interactive Teacher Mode (`M2`)**:
+  - Real Stockfish MultiPV top 3–5 candidate moves, Expected Score % evaluation bar, deterministic rule-based Arabic/English tactical & positional feature explanations (`offlineExplainer`), non-mutating **What-If Variation Preview** (`3–6` plies), **Progressive 3-Level Hints**, **Blunder Guard** confirmation dialog (threshold configurable), live **ECO Opening Recognition** (3,865 verified ECO entries + 12 bilingual opening guides), and honest **5-gate Brilliant** classification alongside Expected Score % move categories.
+- **Post-Game Review & Personal Progress Dashboard (`M3`)**:
+  - Cancellable Stockfish post-game batch analysis computing White/Black Expected Score % accuracy, interactive SVG evaluation swing graph, move classification tallies, critical moments, automatic **Mistake Bank** extraction, **Retry Mistakes** interactive drills, personal position notes, and long-term **Progress Dashboard** (recent accuracy trends, accuracy by opening, per-level win/draw/loss, recurring mistake weaknesses).
+- **Optional Online Services & Grounded AI Coach (`M4`, 100% Optional)**:
+  - Connectivity/User-Agent aware mode (`auto` / `online` / `offline`).
+  - **Lichess Integration**: sequential queued client with strict `max(60s, Retry-After)` HTTP 429 cooldown for Cloud Eval, Masters/Lichess Opening Explorer (`explorer.lichess.org`, optional token sent only to Explorer when user enables authenticated requests), and Syzygy Tablebase (auth headers stripped).
+  - **AI Grandmaster Coach (Gemini / Claude)**: **Recommended Personal Proxy Mode** (`docs/proxy-example/worker.js`) so API keys stay server-side, plus **Direct BYOK Mode** requiring explicit browser-risk acknowledgment (`sessionStorage`/memory by default, optional explicit IndexedDB opt-in). All AI output is validated with Zod, grounded strictly in Stockfish MultiPV/chess.js facts, cached in IndexedDB, and gracefully falls back to `offlineExplainer` whenever offline.
+- **Personalized Training Hub & Analysis Board (`M5` & `M6`)**:
+  - **Mistake Bank**: SM-2 spaced repetition weighted by recurring weakness frequency, category/favorites filters, solve streak tracking.
+  - **Puzzles**: Offline verified `puzzles-starter.json` (18 puzzles covering all 12 tactical themes) + on-demand offline/cached `puzzles-pack-advanced.json` pack installer, streak & puzzle rating tracking.
+  - **Opening Trainer**: Drill verified ECO lines and interactive 12-guide repertoire trees.
+  - **Endgame Lab**: 12 curated offline endgame lessons (`Lucena`, `Philidor`, `Opposition`, `Key Squares`, `Rule of the Square`, `Queen vs Pawn`, `KR vs K`, `KQ vs K`, `B+N vs K`, etc.) with interactive step demos and "Play vs Stockfish" practice.
+  - **Coordinate Trainer**: Timed 30s drill on White/Black board perspectives tracking accuracy and high score.
+  - **Analysis Board**: Free FEN/PGN loading, branching variation tree, live Stockfish MultiPV lines, position notes & favorites, optional Lichess Cloud/Explorer/Tablebase lookup, and "Continue vs Stockfish from here".
+- **UX, Themes & Mobile Shell (`M6`)**:
+  - 4 board themes (**Classic Brown**, **Cool Slate**, **Tournament Emerald**, **Warm Walnut**), **Screen Wake Lock** during active matches (graceful fallback when unsupported), full JSON Backup/Restore + PGN Import/Export, and **`capacitor.config.ts`** ready for optional Android APK wrapping.
 
 ---
 
 ## Requirements & Storage Layout
 
 - **Node.js**: Verified on `v22.23.1` (`npm 10.9.8`).
-  - *Note on `@lichess-org/chessground@10.5.0`*: Its package metadata declares `engines.node >= 24` for its upstream build tooling, while its published ESM/TypeScript browser bundle compiles and passes full Vite 8 + TypeScript 6 + Vitest + Playwright tests cleanly under Node `22.23.1`.
-- **D: Drive Configuration**: Project `.npmrc` sets `cache=D:\npm-cache` and `save-exact=true`. For Windows environments with tight `C:` space, set `TEMP=D:\temp`, `TMP=D:\temp`, and `PLAYWRIGHT_BROWSERS_PATH=D:\playwright-browsers`.
+  - *Compatibility Note:* `@lichess-org/chessground@10.5.0` declares `engines.node >= 24` in upstream package metadata for its own build scripts; its shipped ESM/TypeScript browser bundle compiles and passes full Vite 8 + TypeScript 6 + Vitest + Playwright verification cleanly under Node `22.23.1`.
+- **Disk Layout (Windows)**: `.npmrc` sets `cache=D:\npm-cache` and `save-exact=true`. Keeping `TEMP=D:\temp`, `TMP=D:\temp`, and `PLAYWRIGHT_BROWSERS_PATH=D:\playwright-browsers` keeps `C:` usage minimal.
 
 ---
 
-## Setup & Available Scripts
+## Setup & Verification Commands
 
 ```bash
 npm install
@@ -46,49 +53,70 @@ npm run dev
 
 | Script | Purpose |
 |---|---|
-| `npm run prepare:engine` | Copies Stockfish 19 WASM/JS binaries from `node_modules/stockfish/bin` to `public/engine/` and generates `public/engine/manifest.json` with exact sizes & SHA-256 digests |
-| `npm run prepare:icons` | Generates local PNG and SVG PWA icons in `public/icons/` |
-| `npm run dev` | Prepares engine assets and starts Vite 8 dev server |
-| `npm run build` | Prepares engine assets, runs `tsc -b`, builds production bundle + `dist/sw.js` |
-| `npm run preview` | Serves the production build at `http://127.0.0.1:4173` with COOP/COEP headers |
-| `npm run typecheck` | Runs strict TypeScript checks (`tsc -b --noEmit`) |
-| `npm run lint` | Runs ESLint 10 across TypeScript and React sources |
-| `npm test` | Runs Vitest unit tests (`tests/unit/`) |
-| `npm run calibrate:levels` | Runs reproducible real-Stockfish ACPL benchmarks and alternating-color L1–L4 calibration matches |
-| `npm run test:e2e` | Runs Playwright desktop & mobile E2E tests against `npm run preview` (real WASM + offline PWA + eviction tests) |
+| `npm run prepare:engine` | Copies Stockfish 19 WASM/JS builds from `node_modules/stockfish/bin` to `public/engine/` and writes `manifest.json` with exact SHA-256 checksums |
+| `npm run prepare:icons` | Generates local SVG/PNG PWA icons in `public/icons/` |
+| `npm run build` | Prepares engine assets, compiles TypeScript (`tsc -b`), and builds `dist/` + `dist/sw.js` |
+| `npm run preview` | Serves production `dist/` at `http://127.0.0.1:4173` with COOP/COEP headers |
+| `npm run typecheck` | Strict `tsc -b --noEmit` across app + test files |
+| `npm run lint` | ESLint 10 type-checked lint across TypeScript & React sources |
+| `npm test` | Vitest unit/integration suite (`tests/unit/`) |
+| `node scripts/verify-datasets.mjs` | Verifies every puzzle and endgame lesson with `chess.js` + real Stockfish 19 |
+| `npm run calibrate:levels` | Real Stockfish ACPL & alternating-color L1–L4 calibration suite |
+| `npm run test:e2e` | Playwright desktop (`1280x800`) + mobile (`412x915`) end-to-end suite (including true offline & cache eviction) |
 
 ---
 
-## Preparing Offline Engine & Verifying Airplane Mode
+## Phone PWA Installation & Offline Airplane-Mode Verification
 
-1. Build and serve the production bundle (Service Workers are intentionally disabled in `dev` and tested on `preview`):
+1. Build & serve production assets (Service Workers run on `preview` / HTTPS hosts, not `dev`):
    ```bash
    npm run build
    npm run preview
    ```
-2. Open `http://127.0.0.1:4173` in Chrome/Edge.
-3. Navigate to **الإعدادات (Settings)** -> **Offline Readiness Manager (PWA)** and click **تجهيز وتنزيل المحرك أوفلاين الآن (Download & Prepare Engine Offline)**.
-4. Wait for the ~94.5 MiB download and SHA-256 integrity check to finish until the header badge reads **جاهز للعمل بدون إنترنت / Offline Ready**.
-5. **Airplane-Mode Test**: Disable Wi-Fi / enable Airplane Mode (or DevTools -> Network -> Offline), reload the page, confirm the startup audit still reports **Offline Ready**, and play a full match against Stockfish with zero network traffic.
-
-### Installing as a Mobile PWA
-- **Android (Chrome/Edge)**: Open the deployed HTTPS URL (or localhost port-forwarded via USB debugging), prepare offline assets in Settings, and tap **Add to Home Screen / Install App** from the browser menu.
-- **iOS (Safari)**: Open in Safari, prepare offline assets in Settings, tap **Share -> Add to Home Screen**. *(Note: iOS Safari may evict large caches under device storage pressure; ChessMentor automatically checks integrity on every launch.)*
+2. Open Settings -> **Offline Readiness Manager (PWA)** and click **تجهيز وتنزيل المحرك أوفلاين الآن / Download & Prepare Engine Offline**.
+3. Wait until the ~94.5 MiB engine JS/WASM assets pass SHA-256 verification (`chessmentor-engine-v1` Cache Storage) and the header pill reads **جاهز للعمل بدون إنترنت / Offline Ready**.
+4. **Install on Android (Chrome/Edge)**: Open your HTTPS host (or localhost via `adb reverse` / USB port forwarding) -> prepare offline assets -> tap **Add to Home Screen / Install App**.
+5. **Install on iOS (Safari)**: Open in Safari -> prepare offline assets -> tap **Share -> Add to Home Screen** *(Safari may evict unused caches under low storage; ChessMentor audits Cache Storage on every startup and alerts immediately if eviction occurred)*.
+6. **Airplane Mode Check**: Enable Airplane Mode (or DevTools -> Offline), reload, confirm status remains **Offline Ready**, and play a full game + puzzles + analysis completely offline.
 
 ---
 
-## Deployment & COOP/COEP Headers
+## Optional AI Coach & Lichess Security Model
 
-To enable Multi-Threaded Stockfish (`SharedArrayBuffer`), configure your static host (Cloudflare Pages, Netlify, Vercel, Nginx) to send:
+- **Recommended — Personal Proxy Mode (`docs/proxy-example/worker.js`)**: Deploy the minimal Cloudflare Worker/Node relay with your Gemini/Claude secret in worker environment variables and restrict CORS to your domain. The browser never holds your API key.
+- **Alternative — Direct BYOK Mode**: Allowed only after checking an explicit browser-security acknowledgment in Settings. By default, keys stay in memory/session only and clear when the tab closes; saving across sessions in IndexedDB requires a second explicit opt-in checkbox.
+- **No Cloud Auth Required for Core**: Normal Play, Teacher Mode, Post-Game Review, Mistakes, Starter Puzzles, Openings, Endgames, and Analysis all run 100% locally offline without accounts or API keys.
+
+---
+
+## Backup, Restore & PGN Import/Export
+
+- In **الإعدادات / Settings -> Backup & Restore**:
+  - **Export Full Backup (`.json`)**: Exports all games, moves, mistakes, notes, puzzles, training sessions, settings, and achievements (never exports API secrets).
+  - **Import / Restore (`.json`)**: Validates structure with Zod and merges records safely with UUID/`(gameId, ply)` deduplication.
+  - **Import / Export PGN**: Import external `.pgn` text into local Review/Mistake analysis or copy/download match PGNs directly from Play.
+
+---
+
+## Deployment Headers (COOP/COEP) & Optional Capacitor Android APK
+
+### Static Web Hosting Headers
+Send these HTTP response headers on HTML and engine assets to enable **Stockfish 19 Full NNUE Multi-Threaded** (`SharedArrayBuffer`):
 ```http
 Cross-Origin-Opener-Policy: same-origin
 Cross-Origin-Embedder-Policy: require-corp
 ```
-If your host cannot send these headers, ChessMentor automatically falls back to **Stockfish 19 Full NNUE Single-Threaded** without losing NNUE playing strength.
+On static hosts without custom COOP/COEP headers, ChessMentor automatically falls back to **Stockfish 19 Full NNUE Single-Threaded** (`stockfish-19-single.wasm`).
+
+### Optional Android APK Packaging via Capacitor (`capacitor.config.ts`)
+1. Run `npm run build` so `dist/` (including `public/engine/` WASM files) is populated.
+2. Add Capacitor locally (`npm install @capacitor/core @capacitor/cli @capacitor/android`), run `npx cap add android`, `npx cap sync`, and build with Android Studio / Gradle.
+3. **License Obligation**: Because Stockfish (`GPL-3.0`) and `@lichess-org/chessground` (`GPL-3.0-or-later`) are bundled inside the APK, any distribution of an APK/AAB beyond strictly private personal use requires providing full **Corresponding Source** and license notices per **GPL-3.0 Section 6**.
 
 ---
 
 ## Security & Third-Party Licensing
 
-- **Workbox Build-Time Audit**: `npm audit --omit=dev` reports **0 runtime vulnerabilities**. `npm audit` reports 4 moderate build-time advisories inside `vite-plugin-pwa@2.0.0 -> workbox-build@7.4.1 -> glob@11.1.0 -> minimatch@10.2.6` (`No fix available` upstream without breaking changes). No blind overrides are applied; build inputs are strictly trusted local files and `dist/sw.js` precache output is verified on build.
-- **License (`GPL-3.0-only`)**: Because ChessMentor bundles `stockfish@19.0.1` (`GPL-3.0`) and `@lichess-org/chessground@10.5.0` (`GPL-3.0-or-later`), the combined project is licensed under **GPL-3.0-only** ([LICENSE](./LICENSE)). See [THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md) for full dependency versions, SPDX licenses, and future Capacitor APK corresponding-source obligations.
+- `npm audit --omit=dev`: **0 runtime vulnerabilities**.
+- `npm audit`: **4 moderate build-time advisories** inside `vite-plugin-pwa@2.0.0 -> workbox-build@7.4.1 -> glob@11.1.0 -> minimatch@10.2.6` (no upstream non-breaking fix; no blind overrides used; build inputs are trusted local files only).
+- **Project License**: **`GPL-3.0-only`** ([LICENSE](./LICENSE)) with full third-party attribution in [THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md).

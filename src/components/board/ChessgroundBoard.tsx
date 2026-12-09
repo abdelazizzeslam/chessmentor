@@ -5,6 +5,7 @@ import type { Config } from '@lichess-org/chessground/config';
 import type { DrawShape } from '@lichess-org/chessground/draw';
 import type * as cg from '@lichess-org/chessground/types';
 import type { Color, Square } from 'chess.js';
+import type { BoardThemeId } from '../../db/schema';
 
 interface ChessgroundBoardProps {
   fen: string;
@@ -16,6 +17,8 @@ interface ChessgroundBoardProps {
   checkSquare?: cg.Key | null;
   interactive: boolean;
   animationMs?: number;
+  boardTheme?: BoardThemeId;
+  blindfold?: boolean;
   shapes?: DrawShape[];
   onMove: (from: Square, to: Square) => void;
 }
@@ -30,6 +33,8 @@ export function ChessgroundBoard({
   checkSquare,
   interactive,
   animationMs = 200,
+  boardTheme = 'brown',
+  blindfold = false,
   shapes = [],
   onMove,
 }: ChessgroundBoardProps) {
@@ -132,7 +137,9 @@ export function ChessgroundBoard({
   ]);
 
   return (
-    <div className="cm-board-wrapper relative aspect-square w-full max-w-[min(88vw,560px)] overflow-hidden rounded-xl border border-slate-700/80 shadow-2xl">
+    <div
+      className={`cm-board-wrapper cm-board-${boardTheme} ${blindfold ? 'cm-blindfold' : ''} relative aspect-square w-full max-w-[min(88vw,560px)] overflow-hidden rounded-xl border border-slate-700/80 shadow-2xl`}
+    >
       <div ref={containerRef} data-testid="chessboard" className="h-full w-full" />
     </div>
   );

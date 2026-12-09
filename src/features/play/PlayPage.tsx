@@ -4,6 +4,7 @@ import {
   Check,
   Copy,
   Download,
+  EyeOff,
   Flag,
   Flame,
   GraduationCap,
@@ -13,10 +14,12 @@ import {
   Shield,
   Sparkles,
   SwitchCamera,
+  Swords,
   Undo2,
   X,
 } from 'lucide-react';
 import { reconstructGameAtPly } from '../../chess/gameService';
+import { buildOddsFen, ODDS_SPECS, type OddsOption } from '../../chess/oddsPositions';
 import { getPerLevelStats, type LevelStatsSummary } from '../../db/repositories/gamesRepo';
 import type { DifficultyLevel } from '../../db/schema';
 import { LEVEL_CONFIGS } from '../../engine/difficultyPolicy';
@@ -68,6 +71,8 @@ export function PlayPage() {
   const [showEvalBar, setShowEvalBar] = useState<boolean>(settings.evalBarEnabled);
   const [allowTakeback, setAllowTakeback] = useState<boolean>(settings.takebackEnabled);
   const [confirmMove, setConfirmMove] = useState<boolean>(settings.moveConfirmation);
+  const [selectedOdds, setSelectedOdds] = useState<OddsOption>('knight');
+  const [blindfoldMode, setBlindfoldMode] = useState<boolean>(settings.blindfoldEnabled);
   const [levelStats, setLevelStats] = useState<Map<DifficultyLevel, LevelStatsSummary>>(new Map());
   const [pgnCopied, setPgnCopied] = useState(false);
 
@@ -90,6 +95,44 @@ export function PlayPage() {
     return () => window.clearInterval(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [game.matchActive, game.isGameOver, game.isUnlimited, game.turn]);
+
+  // M6 Screen Wake Lock during active match when enabled
+  useEffect(() => {
+    if (!game.matchActive || game.isGameOver || !settings.wakeLockEnabled) return;
+    if (typeof navigator === 'undefined' || !('wakeLock' in navigator)) return;
+
+    let sentinel: WakeLockSentinel | null = null;
+    let disposed = false;
+
+    const acquire = async () => {
+      try {
+        const wl = await navigator.wakeLock.request('screen');
+        if (disposed) {
+          await wl.release();
+        } else {
+          sentinel = wl;
+        }
+      } catch {
+        // Unsupported or battery saver restricted; degrade silently
+      }
+    };
+
+    const handleVis = () => {
+      if (document.visibilityState === 'visible' && !disposed) {
+        void acquire();
+      }
+    };
+
+    void acquire();
+    document.addEventListener('visibilitychange', handleVis);
+    return () => {
+      disposed = true;
+      document.removeEventListener('visibilitychange', handleVis);
+      if (sentinel) {
+        void sentinel.release().catch(() => undefined);
+      }
+    };
+  }, [game.matchActive, game.isGameOver, settings.wakeLockEnabled]);
 
   const viewedPosition = useMemo(() => {
     if (!game.matchActive || game.viewingPly === game.movesSan.length) {
@@ -129,10 +172,26 @@ export function PlayPage() {
         ? preset.label
         : `${customMinutes}+${customInc}`;
 
+    const resolvedColorChoice: 'w' | 'b' =
+      selectedMode === 'odds'
+        ? colorChoice === 'random'
+          ? Math.random() < 0.5
+            ? 'w'
+            : 'b'
+          : colorChoice
+        : colorChoice === 'random'
+          ? 'w'
+          : colorChoice;
+
+    const customInitialFen =
+      selectedMode === 'odds' && selectedOdds !== 'none'
+        ? buildOddsFen(selectedOdds, resolvedColorChoice)
+        : undefined;
+
     await game.startMatch({
       mode: selectedMode,
       difficultyLevel: selectedLevel,
-      colorChoice,
+      colorChoice: selectedMode === 'odds' ? resolvedColorChoice : colorChoice,
       baseMinutes,
       incrementSec,
       isUnlimited,
@@ -140,6 +199,7 @@ export function PlayPage() {
       evalBarVisible: showEvalBar,
       takebackAllowed: allowTakeback,
       moveConfirmation: confirmMove,
+      customInitialFen,
     });
   };
 
@@ -207,7 +267,7 @@ export function PlayPage() {
         </div>
 
         {/* Mode cards */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
           <button
             type="button"
             data-testid="mode-normal"
@@ -267,7 +327,61 @@ export function PlayPage() {
             <div className="mt-2 font-bold text-slate-100">{p.modeTeacher}</div>
             <p className="mt-1 text-xs text-slate-400">{p.modeTeacherDesc}</p>
           </button>
+
+          <button
+            type="button"
+            data-testid="mode-odds"
+            onClick={() => handleSelectMode('odds')}
+            className={`rounded-xl border p-4 text-start transition-all ${
+              selectedMode === 'odds'
+                ? 'border-rose-500 bg-rose-500/10 shadow-lg shadow-rose-500/10'
+                : 'border-slate-800 bg-slate-900/70 hover:border-slate-700'
+            }`}
+          >
+            <Swords className="h-5 w-5 text-rose-400" />
+            <div className="mt-2 font-bold text-slate-100">
+              {settings.language === 'ar' ? 'أفضلية القطع (Odds)' : 'Piece Odds Mode'}
+            </div>
+            <p className="mt-1 text-xs text-slate-400">
+              {settings.language === 'ar'
+                ? 'لعب بأفضلية حصان أو رخ أو وزير ضد المحرك للتدريب العملي.'
+                : 'Face Stockfish with a knight, rook, or queen material handicap.'}
+            </p>
+          </button>
         </div>
+
+        {selectedMode === 'odds' && (
+          <section
+            data-testid="odds-selector"
+            className="rounded-xl border border-rose-500/30 bg-rose-500/10 p-4 space-y-2.5"
+          >
+            <h2 className="text-sm font-semibold text-rose-200">
+              {settings.language === 'ar' ? 'اختر مقدار أفضلية القطع:' : 'Choose Material Handicap:'}
+            </h2>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
+              {ODDS_SPECS.map((spec) => (
+                <button
+                  key={spec.id}
+                  type="button"
+                  data-testid={`odds-opt-${spec.id}`}
+                  onClick={() => setSelectedOdds(spec.id)}
+                  className={`rounded-lg border p-2.5 text-start transition-all ${
+                    selectedOdds === spec.id
+                      ? 'border-rose-400 bg-rose-500/20 text-white'
+                      : 'border-slate-800 bg-slate-900/80 text-slate-300 hover:border-slate-700'
+                  }`}
+                >
+                  <div className="text-xs font-bold">
+                    {settings.language === 'ar' ? spec.labelAr : spec.labelEn}
+                  </div>
+                  <div className="mt-1 text-[11px] text-slate-400">
+                    {settings.language === 'ar' ? spec.descAr : spec.descEn}
+                  </div>
+                </button>
+              ))}
+            </div>
+          </section>
+        )}
 
         {selectedMode === 'carlsen' && (
           <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 text-xs text-amber-200">
@@ -289,7 +403,7 @@ export function PlayPage() {
                   data-testid={`level-btn-${cfg.level}`}
                   onClick={() => {
                     setSelectedLevel(cfg.level);
-                    if (selectedMode !== 'teacher') {
+                    if (selectedMode !== 'teacher' && selectedMode !== 'odds') {
                       if (cfg.level === 9) setSelectedMode('carlsen');
                       else if (cfg.level === 10) setSelectedMode('max');
                       else setSelectedMode('normal');
@@ -446,6 +560,19 @@ export function PlayPage() {
             />
             {p.confirmMove}
           </label>
+          <label className="flex items-center gap-2.5 text-sm text-slate-200 cursor-pointer">
+            <input
+              type="checkbox"
+              data-testid="blindfold-toggle"
+              checked={blindfoldMode}
+              onChange={(e) => setBlindfoldMode(e.target.checked)}
+              className="h-4 w-4 accent-emerald-500"
+            />
+            <EyeOff className="h-4 w-4 text-slate-400" />
+            {settings.language === 'ar'
+              ? 'الوضع الأعمى (إخفاء القطع مع بقاء الإحداثيات)'
+              : 'Blindfold Mode (hide pieces, keep coordinates)'}
+          </label>
         </section>
 
         <button
@@ -590,6 +717,8 @@ export function PlayPage() {
               checkSquare={viewedPosition.isLive && !teacher.previewLine ? game.checkedKingSquare : null}
               interactive={canPlayOnBoard}
               animationMs={settings.animationMs}
+              boardTheme={settings.boardTheme}
+              blindfold={game.mode === 'blindfold' || blindfoldMode}
               shapes={boardShapes}
               onMove={(from, to) => void game.attemptUserMove(from, to)}
             />
