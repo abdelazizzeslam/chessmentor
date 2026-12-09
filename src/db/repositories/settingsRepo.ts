@@ -16,6 +16,9 @@ export const DEFAULT_SETTINGS: UserSettings = {
   evalBarEnabled: false,
   takebackEnabled: true,
   animationMs: 200,
+  boardTheme: 'brown',
+  blindfoldEnabled: false,
+  wakeLockEnabled: false,
   teacherCandidateCount: 3,
   teacherPreviewPlies: 4,
   blunderGuardThreshold: 13,
@@ -54,6 +57,9 @@ const userSettingsSchema = z.object({
   evalBarEnabled: z.boolean().default(false),
   takebackEnabled: z.boolean().default(true),
   animationMs: z.number().int().min(0).max(600).default(200),
+  boardTheme: z.enum(['brown', 'slate', 'emerald', 'walnut']).default('brown'),
+  blindfoldEnabled: z.boolean().default(false),
+  wakeLockEnabled: z.boolean().default(false),
   teacherCandidateCount: z.number().int().min(3).max(5).default(3),
   teacherPreviewPlies: z.number().int().min(3).max(6).default(4),
   blunderGuardThreshold: z.number().min(5).max(35).default(13),
@@ -81,7 +87,7 @@ const userSettingsSchema = z.object({
 
 export interface ActiveMatchSnapshot {
   uuid: string;
-  mode: 'normal' | 'teacher' | 'carlsen' | 'max';
+  mode: 'normal' | 'teacher' | 'carlsen' | 'max' | 'odds' | 'blindfold';
   difficultyLevel: number;
   playerColor: 'w' | 'b';
   initialFen: string;

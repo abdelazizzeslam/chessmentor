@@ -35,7 +35,7 @@ import { useTeacherStore } from './teacherStore';
 import type * as cg from '@lichess-org/chessground/types';
 import type { Square } from 'chess.js';
 
-export type PlayMode = 'normal' | 'teacher' | 'carlsen' | 'max';
+export type PlayMode = 'normal' | 'teacher' | 'carlsen' | 'max' | 'odds' | 'blindfold';
 
 export interface StartMatchConfig {
   mode: PlayMode;
@@ -48,6 +48,7 @@ export interface StartMatchConfig {
   evalBarVisible: boolean;
   takebackAllowed: boolean;
   moveConfirmation: boolean;
+  customInitialFen?: string;
 }
 
 export interface PendingMoveChoice {
@@ -253,7 +254,8 @@ export const useGameStore = create<ActiveMatchState>((set, get) => ({
     const playerColor: Color =
       config.colorChoice === 'random' ? (Math.random() < 0.5 ? 'w' : 'b') : config.colorChoice;
 
-    const chess = createChessInstance();
+    const startFen = config.customInitialFen?.trim() || INITIAL_FEN;
+    const chess = createChessInstance(startFen !== INITIAL_FEN ? startFen : undefined);
     const baseMs = config.isUnlimited ? 0 : Math.max(10_000, config.baseMinutes * 60_000);
     const incrementMs = config.isUnlimited ? 0 : Math.max(0, config.incrementSec * 1_000);
     const uuid = generateUuid();
@@ -261,10 +263,10 @@ export const useGameStore = create<ActiveMatchState>((set, get) => ({
 
     await saveActiveMatchSnapshot({
       uuid,
-      mode: config.mode,
+      mode: config.mode === 'teacher' ? 'teacher' : config.mode === 'carlsen' ? 'carlsen' : config.mode === 'max' ? 'max' : 'normal',
       difficultyLevel: config.difficultyLevel,
       playerColor,
-      initialFen: INITIAL_FEN,
+      initialFen: startFen,
       movesSan: [],
       movesUci: [],
       whiteMs: baseMs,
@@ -284,15 +286,15 @@ export const useGameStore = create<ActiveMatchState>((set, get) => ({
       difficultyLevel: config.difficultyLevel,
       playerColor,
       orientation: playerColor === 'w' ? 'white' : 'black',
-      initialFen: INITIAL_FEN,
+      initialFen: startFen,
       currentFen: chess.fen(),
       movesSan: [],
       movesUci: [],
       moveRecords: [],
       viewingPly: 0,
       lastMove: undefined,
-      legalDests: playerColor === 'w' ? getLegalDests(chess) : new Map(),
-      turn: 'w',
+      legalDests: chess.turn() === playerColor ? getLegalDests(chess) : new Map(),
+      turn: chess.turn(),
       inCheck: false,
       checkedKingSquare: null,
       captured: emptyCaptured,
@@ -324,11 +326,11 @@ export const useGameStore = create<ActiveMatchState>((set, get) => ({
     });
     await engineManager.newGame();
 
-    if (playerColor === 'b') {
+    if (chess.turn() !== playerColor) {
       void triggerEngineTurn(get, set);
     } else if (config.mode === 'teacher') {
       useTeacherStore.getState().resetTeacherState();
-      void useTeacherStore.getState().analyzeTurn(chess.fen(), [], INITIAL_FEN);
+      void useTeacherStore.getState().analyzeTurn(chess.fen(), [], startFen);
     } else {
       useTeacherStore.getState().resetTeacherState();
     }

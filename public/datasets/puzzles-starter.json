@@ -5,15 +5,15 @@
     {
       "id": "st-fork-01",
       "packId": "starter-v1",
-      "fen": "r3k3/8/1N6/8/8/8/8/4K3 w q - 0 1",
-      "movesUci": ["b6c8", "e8d8", "c8a7"],
+      "fen": "r3k3/8/8/1N6/8/8/4P3/4K3 w q - 0 1",
+      "movesUci": ["b5c7", "e8d7", "c7a8"],
       "rating": 950,
       "themes": ["fork"]
     },
     {
       "id": "st-fork-02",
       "packId": "starter-v1",
-      "fen": "r3k2r/ppp2ppp/8/3N4/8/8/PPP2PPP/4R1K1 w kq - 0 1",
+      "fen": "r3k2r/ppp2ppp/8/3N4/8/8/PPP2PPP/5RK1 w kq - 0 1",
       "movesUci": ["d5c7", "e8d7", "c7a8"],
       "rating": 1000,
       "themes": ["fork", "doubleAttack"]
@@ -21,8 +21,8 @@
     {
       "id": "st-pin-01",
       "packId": "starter-v1",
-      "fen": "4k3/4r3/8/8/8/8/4R3/4K3 w - - 0 1",
-      "movesUci": ["e2e7", "e8e7"],
+      "fen": "6k1/5r1p/6p1/8/2B5/8/5PPP/6K1 w - - 0 1",
+      "movesUci": ["c4f7", "g8f7"],
       "rating": 850,
       "themes": ["pin"]
     },
@@ -37,8 +37,8 @@
     {
       "id": "st-skewer-01",
       "packId": "starter-v1",
-      "fen": "4k3/8/8/8/8/8/3q4/R3K3 w - - 0 1",
-      "movesUci": ["a1a8", "e8f7", "a8d8"],
+      "fen": "4k2q/8/8/8/8/8/8/R3K3 w - - 0 1",
+      "movesUci": ["a1a8", "e8f7", "a8h8"],
       "rating": 1050,
       "themes": ["skewer"]
     },
@@ -61,16 +61,16 @@
     {
       "id": "st-double-01",
       "packId": "starter-v1",
-      "fen": "r3k3/8/8/8/4Q3/8/8/4K3 w q - 0 1",
-      "movesUci": ["e4a8", "e8f7", "a8a7"],
+      "fen": "r3k3/8/8/8/8/3Q4/8/4K3 w q - 0 1",
+      "movesUci": ["d3e4", "e8f7", "e4a8"],
       "rating": 900,
       "themes": ["doubleAttack", "skewer"]
     },
     {
       "id": "st-deflection-01",
       "packId": "starter-v1",
-      "fen": "3r2k1/5ppp/8/8/8/1Q6/5PPP/3R2K1 w - - 0 1",
-      "movesUci": ["d1d8", "g8h7", "b3f7"],
+      "fen": "4r1k1/4qppp/8/8/8/8/4RPPP/4R1K1 w - - 0 1",
+      "movesUci": ["e2e7", "e8e7", "e1e7"],
       "rating": 1300,
       "themes": ["deflection", "backRankMate"]
     },
@@ -93,16 +93,16 @@
     {
       "id": "st-clearance-01",
       "packId": "starter-v1",
-      "fen": "5rk1/5ppp/8/8/8/8/5Q1P/6RK w - - 0 1",
-      "movesUci": ["f2f7", "f8f7", "g1g7"],
+      "fen": "4r1k1/5ppp/8/8/4B3/8/5PPP/4R1K1 w - - 0 1",
+      "movesUci": ["e4h7", "g8h7", "e1e8"],
       "rating": 1350,
       "themes": ["clearance", "attraction"]
     },
     {
       "id": "st-mate2-01",
       "packId": "starter-v1",
-      "fen": "6k1/5ppp/8/8/8/6Q1/5PPP/6K1 w - - 0 1",
-      "movesUci": ["g3b8", "g8h7", "b8h8"],
+      "fen": "4r1k1/3q1ppp/8/8/8/4Q3/5PPP/4R1K1 w - - 0 1",
+      "movesUci": ["e3e8", "d7e8", "e1e8"],
       "rating": 1000,
       "themes": ["mateIn2", "backRankMate"]
     },
@@ -141,10 +141,10 @@
     {
       "id": "st-defensive-02",
       "packId": "starter-v1",
-      "fen": "4r1k1/5ppp/8/8/8/7P/5PP1/3Q2K1 w - - 0 1",
-      "movesUci": ["d1e1", "e8e1"],
+      "fen": "3r2k1/5ppp/8/1Q6/8/8/5PPP/6K1 b - - 0 1",
+      "movesUci": ["d8d1", "b5f1", "d1f1"],
       "rating": 950,
-      "themes": ["defensiveMove"]
+      "themes": ["defensiveMove", "backRankMate"]
     }
   ]
 }

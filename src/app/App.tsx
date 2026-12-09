@@ -6,6 +6,7 @@ import { ReviewPage } from '../features/review/ReviewPage';
 import { SettingsPage } from '../features/settings/SettingsPage';
 import { TrainingPage } from '../features/training/TrainingPage';
 import { useEngineStore } from '../stores/engineStore';
+import { useGameStore } from '../stores/gameStore';
 import { useSettingsStore } from '../stores/settingsStore';
 
 export function App() {
@@ -18,6 +19,7 @@ export function App() {
   const initializeEngine = useEngineStore((s) => s.initializeEngine);
   const refreshOfflineStatus = useEngineStore((s) => s.refreshOfflineStatus);
   const setNavigatorOnline = useEngineStore((s) => s.setNavigatorOnline);
+  const startMatch = useGameStore((s) => s.startMatch);
 
   useEffect(() => {
     void hydrate().then(() => {
@@ -42,18 +44,34 @@ export function App() {
     };
   }, [setNavigatorOnline]);
 
-  // Re-verify offline assets whenever preference changes
   useEffect(() => {
     if (!hydrated) return;
     void refreshOfflineStatus(settings.engineBuildPreference, false);
   }, [hydrated, settings.engineBuildPreference, refreshOfflineStatus]);
 
+  const handleStartFromPosition = (fen: string, side: 'w' | 'b') => {
+    setActiveTab('play');
+    void startMatch({
+      mode: 'normal',
+      difficultyLevel: 4,
+      colorChoice: side,
+      baseMinutes: 10,
+      incrementSec: 0,
+      isUnlimited: true,
+      timeControlLabel: '∞',
+      evalBarVisible: settings.evalBarEnabled,
+      takebackAllowed: settings.takebackEnabled,
+      moveConfirmation: settings.moveConfirmation,
+      customInitialFen: fen,
+    });
+  };
+
   return (
     <Layout activeTab={activeTab} onChangeTab={setActiveTab}>
       {activeTab === 'play' && <PlayPage />}
       {activeTab === 'review' && <ReviewPage />}
-      {activeTab === 'training' && <TrainingPage />}
-      {activeTab === 'analysis' && <AnalysisPage />}
+      {activeTab === 'training' && <TrainingPage onStartFromPosition={handleStartFromPosition} />}
+      {activeTab === 'analysis' && <AnalysisPage onPlayFromPosition={handleStartFromPosition} />}
       {activeTab === 'settings' && <SettingsPage />}
     </Layout>
   );

@@ -3,6 +3,7 @@ import type { EngineScore } from '../chess/evalUtils';
 
 export type LanguageCode = 'ar' | 'en';
 export type ThemeMode = 'dark' | 'light';
+export type BoardThemeId = 'brown' | 'slate' | 'emerald' | 'walnut';
 export type NetworkMode = 'auto' | 'online' | 'offline';
 export type EngineBuildPreference = 'auto' | 'full-mt' | 'full-st' | 'lite-st';
 export type DeviceSearchProfile = 'battery' | 'balanced' | 'deep';
@@ -35,6 +36,9 @@ export interface UserSettings {
   evalBarEnabled: boolean; // Normal Play default: false
   takebackEnabled: boolean;
   animationMs: number;
+  boardTheme: BoardThemeId;
+  blindfoldEnabled: boolean;
+  wakeLockEnabled: boolean;
   teacherCandidateCount: number; // 3..5
   teacherPreviewPlies: number; // 3..6
   blunderGuardThreshold: number; // Expected score % loss
