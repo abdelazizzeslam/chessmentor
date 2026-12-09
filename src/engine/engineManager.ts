@@ -14,6 +14,7 @@ import {
   type CandidateEval,
 } from './difficultyPolicy';
 import { loadEngineManifest } from './engineCache';
+import { assetUrl } from '../utils/assetUrl';
 import {
   buildSetOptionCommand,
   parseUciLine,
@@ -215,7 +216,7 @@ export class StockfishEngineManager {
       throw new Error(`No JS worker file found for build "${buildId}".`);
     }
 
-    const worker = new Worker(jsFile.path);
+    const worker = new Worker(assetUrl(jsFile.path));
     this.worker = worker;
     this.buildingCaps = { idName: 'Stockfish 19', options: new Map() };
 

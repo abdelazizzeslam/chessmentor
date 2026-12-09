@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import type { EngineBuildId } from './capabilityDetector';
+import { assetUrl } from '../utils/assetUrl';
 
 export const ENGINE_CACHE_NAME = 'chessmentor-engine-v1';
 
@@ -23,7 +24,7 @@ const engineManifestSchema = z.object({
   engineVersion: z.string(),
   generatedAt: z.string(),
   builds: z.object({
-    'full-mt': manifestBuildSchema,
+    'full-mt': manifestBuildSchema.optional(),
     'full-st': manifestBuildSchema,
     'lite-st': manifestBuildSchema.optional(),
   }),
@@ -68,9 +69,9 @@ export interface OfflineReadinessReport {
 }
 
 export async function loadEngineManifest(): Promise<EngineManifest> {
-  const response = await fetch('/engine/manifest.json', { cache: 'no-cache' });
+  const response = await fetch(assetUrl('engine/manifest.json'), { cache: 'no-cache' });
   if (!response.ok) {
-    throw new Error(`Failed to fetch /engine/manifest.json (${response.status})`);
+    throw new Error(`Failed to fetch ${assetUrl('engine/manifest.json')} (${response.status})`);
   }
   const raw: unknown = await response.json();
   return engineManifestSchema.parse(raw);
@@ -206,8 +207,9 @@ export async function prepareEngineBuild(
     const file = buildSpec.files[i];
     if (!file) continue;
 
+    const fileUrl = assetUrl(file.path);
     const buffer = await fetchFileWithProgress(
-      file.path,
+      fileUrl,
       file.size,
       (fileLoaded) => {
         const totalLoaded = completedBytesPriorFiles + fileLoaded;
@@ -271,7 +273,7 @@ export async function prepareEngineBuild(
         'Cross-Origin-Opener-Policy': 'same-origin',
       },
     });
-    await cache.put(file.path, cachedResponse);
+    await cache.put(fileUrl, cachedResponse);
     completedBytesPriorFiles += file.size;
   }
 
@@ -292,6 +294,8 @@ export async function prepareEngineBuild(
 async function checkAppShellPrecached(): Promise<boolean> {
   if (typeof caches === 'undefined') return false;
   try {
+    const expectedIndex = assetUrl('index.html');
+    const expectedRoot = assetUrl('');
     const names = await caches.keys();
     const precacheNames = names.filter((n) => n.startsWith('workbox-precache'));
     for (const cacheName of precacheNames) {
@@ -299,7 +303,12 @@ async function checkAppShellPrecached(): Promise<boolean> {
       const keys = await cache.keys();
       const hasHtml = keys.some((req) => {
         const u = new URL(req.url);
-        return u.pathname === '/index.html' || u.pathname === '/';
+        return (
+          u.pathname === expectedIndex ||
+          u.pathname === expectedRoot ||
+          u.pathname === '/index.html' ||
+          u.pathname === '/'
+        );
       });
       if (hasHtml) return true;
     }
@@ -364,7 +373,7 @@ export async function verifyOfflineReadiness(
     let verifiedBytes = 0;
 
     for (const file of buildSpec.files) {
-      const match = await cache.match(file.path);
+      const match = await cache.match(assetUrl(file.path));
       if (!match) {
         missingFiles.push(file.name);
         continue;

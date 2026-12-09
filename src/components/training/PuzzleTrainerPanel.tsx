@@ -12,6 +12,7 @@ import {
 } from '../../training/puzzleEngine';
 import { ChessgroundBoard } from '../board/ChessgroundBoard';
 import { NotationSpan } from '../common/NotationSpan';
+import { assetUrl } from '../../utils/assetUrl';
 
 const ALL_THEMES = [
   { id: 'all', ar: 'جميع المواضيع', en: 'All Themes' },
@@ -136,7 +137,7 @@ export function PuzzleTrainerPanel() {
   };
 
   const handleInstallExtraPack = async () => {
-    const res = await installPuzzlePackFromUrl('/datasets/puzzles-pack-advanced.json');
+    const res = await installPuzzlePackFromUrl(assetUrl('datasets/puzzles-pack-advanced.json'));
     await reloadAll();
     setPackMsg(
       isAr

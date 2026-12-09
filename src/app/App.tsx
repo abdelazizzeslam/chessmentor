@@ -49,6 +49,39 @@ export function App() {
     void refreshOfflineStatus(settings.engineBuildPreference, false);
   }, [hydrated, settings.engineBuildPreference, refreshOfflineStatus]);
 
+  // Automatically cache & verify Stockfish engine once Service Worker is active so offline play works out of the box
+  useEffect(() => {
+    if (!hydrated) return;
+    if (typeof navigator === 'undefined' || !navigator.onLine || !('serviceWorker' in navigator)) {
+      return;
+    }
+
+    let cancelled = false;
+    const timer = window.setTimeout(() => {
+      void (async () => {
+        try {
+          await navigator.serviceWorker.ready;
+          if (cancelled || !navigator.onLine) return;
+          const store = useEngineStore.getState();
+          if (store.isPreparingOffline || store.offlineReport?.engineCached) return;
+          await store.refreshOfflineStatus(settings.engineBuildPreference, false);
+          if (cancelled) return;
+          const latest = useEngineStore.getState();
+          if (!latest.offlineReport?.engineCached && !latest.isPreparingOffline && navigator.onLine) {
+            await latest.prepareOfflineAssets(settings.engineBuildPreference);
+          }
+        } catch {
+          // Non-fatal: user can trigger manually from Settings
+        }
+      })();
+    }, 2500);
+
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
+  }, [hydrated, settings.engineBuildPreference]);
+
   const handleStartFromPosition = (fen: string, side: 'w' | 'b') => {
     setActiveTab('play');
     void startMatch({

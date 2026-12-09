@@ -1,4 +1,5 @@
 import { createChessInstance, INITIAL_FEN } from './gameService';
+import { assetUrl } from '../utils/assetUrl';
 
 export interface OpeningEcoEntry {
   eco: string;
@@ -100,8 +101,8 @@ export async function ensureOpeningDatasetsLoaded(): Promise<{
     loadPromise = (async () => {
       try {
         const [ecoRes, guideRes] = await Promise.all([
-          fetch('/datasets/openings-eco.json'),
-          fetch('/datasets/opening-guides.json'),
+          fetch(assetUrl('datasets/openings-eco.json')),
+          fetch(assetUrl('datasets/opening-guides.json')),
         ]);
         if (ecoRes.ok) {
           const ecoJson = (await ecoRes.json()) as EcoDatasetJson;

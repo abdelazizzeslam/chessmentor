@@ -1,4 +1,5 @@
 import { db, type ChessMentorDB, type EndgameProgressRecord } from '../db/schema';
+import { assetUrl } from '../utils/assetUrl';
 
 export interface EndgameLesson {
   id: string;
@@ -16,7 +17,7 @@ export interface EndgameLesson {
 }
 
 export async function loadEndgameLessons(): Promise<EndgameLesson[]> {
-  const res = await fetch('/datasets/endgames-core.json');
+  const res = await fetch(assetUrl('datasets/endgames-core.json'));
   if (!res.ok) return [];
   const data = (await res.json()) as { lessons?: EndgameLesson[] };
   return data.lessons ?? [];

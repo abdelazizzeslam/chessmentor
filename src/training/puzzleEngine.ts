@@ -1,6 +1,7 @@
 import { Chess } from 'chess.js';
 import { z } from 'zod';
 import { db, type ChessMentorDB, type PuzzleRecord } from '../db/schema';
+import { assetUrl } from '../utils/assetUrl';
 
 const puzzleSchema = z.object({
   id: z.string(),
@@ -53,7 +54,7 @@ export async function installPuzzlePackFromUrl(
 export async function ensureStarterPuzzlesLoaded(database: ChessMentorDB = db): Promise<number> {
   const existing = await database.puzzles.where('packId').equals('starter-v1').count();
   if (existing > 0) return existing;
-  const res = await installPuzzlePackFromUrl('/datasets/puzzles-starter.json', database);
+  const res = await installPuzzlePackFromUrl(assetUrl('datasets/puzzles-starter.json'), database);
   return res.installed;
 }
 

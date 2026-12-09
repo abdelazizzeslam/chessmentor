@@ -8,6 +8,8 @@ export function OfflineStatusBadge() {
   const networkMode = useSettingsStore((s) => s.settings.networkMode);
   const managerStatus = useEngineStore((s) => s.managerStatus);
   const offlineReport = useEngineStore((s) => s.offlineReport);
+  const isPreparingOffline = useEngineStore((s) => s.isPreparingOffline);
+  const downloadProgress = useEngineStore((s) => s.downloadProgress);
   const isOnlineNavigator = useEngineStore((s) => s.isOnlineNavigator);
   const msg = getMessages(lang);
 
@@ -69,15 +71,25 @@ export function OfflineStatusBadge() {
         className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 font-medium ${
           offlineReport?.ready
             ? 'border-emerald-500/40 bg-emerald-500/15 text-emerald-300'
-            : 'border-amber-500/40 bg-amber-500/10 text-amber-300'
+            : isPreparingOffline
+              ? 'border-sky-500/40 bg-sky-500/15 text-sky-300'
+              : 'border-amber-500/40 bg-amber-500/10 text-amber-300'
         }`}
       >
         {offlineReport?.ready ? (
           <CheckCircle2 className="h-3.5 w-3.5" />
+        ) : isPreparingOffline ? (
+          <Loader2 className="h-3.5 w-3.5 animate-spin" />
         ) : (
           <ShieldAlert className="h-3.5 w-3.5" />
         )}
-        <span>{offlineReport?.ready ? msg.status.offlineReady : msg.status.offlineIncomplete}</span>
+        <span>
+          {offlineReport?.ready
+            ? msg.status.offlineReady
+            : isPreparingOffline
+              ? `${lang === 'ar' ? 'جارٍ التجهيز أوفلاين' : 'Preparing Offline'} ${downloadProgress?.percent ?? 0}%`
+              : msg.status.offlineIncomplete}
+        </span>
       </span>
     </div>
   );
